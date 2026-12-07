@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高中化學讀書站</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study, calm and tidy, same family as the accounting site
+   IDEA a workbook laid out as a bento of rounded white cards on a light grey desk
+   PICTURE a live periodic table (Z 1–20) with trend shading and a Bohr-model card
+   COLOUR grey #E9E9E9 ground, white cards, charcoal #393536 for key cards, teal #00A29A accent, orange #F8B62D highlight
+   TYPE Mukta for numbers and symbols + Noto Sans TC for Chinese
+   LAYOUT one column of cards up to 1120px; two-up grids collapse below 700px */
+:root{--bg:#E9E9E9;--card:#FFFFFF;--ink:#2E2A2B;--mut:#625E5F;--soft:#F3F3F2;--rule:#D8D7D7;--dark:#393536;--hi:#393536;--g:#007F79;--teal:#00A29A;--tint:#E3F4F2;--orange:#F8B62D;--otint:#FDF1D6;--cr:#A35F00;--cm:#FDF1D6;--cn:#E3F4F2;--cs:#ECEAE4;--cg:#E4E2E3;color-scheme:light}
+:root[data-theme=dark]{--bg:#1C1A1B;--card:#282526;--ink:#EEEBEB;--mut:#ABA6A7;--soft:#343132;--rule:#46413F;--dark:#EEEBEB;--hi:#007F79;--g:#5FD4CB;--tint:#163A37;--otint:#3B301B;--cm:#3B301B;--cn:#163A37;--cs:#3A3833;--cg:#423E3F;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Mukta,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.band{padding:24px max(14px,3vw)}
+.wrap{max-width:1120px;margin:0 auto}
+h1{font-size:clamp(28px,5.4vw,44px);font-weight:900;line-height:1.25;letter-spacing:.02em;margin:0 0 8px;text-wrap:balance}
+h2{font-size:clamp(20px,3.4vw,26px);font-weight:900;line-height:1.35;margin:8px 0 12px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--teal);flex:none}
+h3{font-size:18px;font-weight:700;line-height:1.4;margin:20px 0 8px}
+p{margin:0 0 12px}
+a{color:var(--g)}
+.hero{padding-bottom:8px}
+.hero .tagl{color:var(--g);font-weight:700;font-size:14px;letter-spacing:.03em;margin:4px 0 2px}
+.hero .lead{color:var(--mut);max-width:46em}
+.board{margin-top:18px;background:var(--card);border-radius:26px;padding:20px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px}
+.modes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.modes button{min-height:38px;font-size:14px;padding:6px 14px}
+.pt{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.gh{font-size:12px;color:var(--mut);text-align:center;font-weight:700}
+.el{aspect-ratio:1/1;border-radius:14px;background:var(--soft);border:1.5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:0;min-height:0;font-weight:700;transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .3s,border-color .3s;color:var(--ink)}
+.el small{font-size:11px;font-weight:500;line-height:1;color:var(--mut)}
+.el b{font-size:clamp(16px,2.6vw,24px);line-height:1.15}
+.el.sel{border-color:var(--ink);transform:scale(1.12);z-index:2}
+.el.ok{border-color:var(--teal);background:var(--tint)}
+.el.bad{border-color:var(--orange);background:var(--otint)}
+.gap{visibility:hidden}
+.legend{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:10px;gap:8px;flex-wrap:wrap}
+.ramp{flex:1;min-width:120px;height:10px;border-radius:99px;background:linear-gradient(90deg,var(--soft),#00A29A);align-self:center}
+.detail{background:var(--soft);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.detail .big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.detail .big b{font-size:40px;line-height:1}
+.detail .big span{font-size:20px;font-weight:700}
+.bohr{width:100%;max-width:230px;aspect-ratio:1;margin:0 auto;display:block}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14.5px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.quiz{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.quiz .q{font-weight:700;font-size:17px;flex:1 1 300px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:3px 12px 3px 9px;border-radius:999px;background:var(--soft);color:var(--ink);font-weight:700;margin:0 6px 4px 0;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--teal)}
+.pill.ai::before{background:var(--orange)}
+.pill.ex::before{background:var(--dark)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 18px;border-radius:999px;border:0;background:var(--soft);color:var(--ink);cursor:pointer;font-weight:700;transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .3s}
+button:active{transform:scale(.95)}
+button.pri{background:var(--hi);color:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+nav.tabs{position:sticky;top:8px;z-index:5;padding:0 max(14px,3vw)}
+nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;align-items:center;background:var(--card);border:1px solid var(--rule);border-radius:999px;padding:5px}
+nav.tabs .wrap::-webkit-scrollbar{display:none}
+nav.tabs a{flex:none;text-decoration:none;color:var(--ink);font-weight:500;font-size:15px;padding:8px 15px;border-radius:999px;transition:background .3s,color .3s}
+nav.tabs a.on{background:var(--hi);color:#fff;font-weight:700}
+.toprow{display:flex;flex-wrap:wrap-reverse;justify-content:space-between;align-items:center;gap:8px}.toprow .tagl{margin:0}
+.togs{order:2;display:flex;gap:6px;margin-left:auto}
+.tog{min-height:40px;padding:6px 16px;font-size:14px;background:var(--card);border:1px solid var(--rule)}
+main.band{padding-top:18px}
+section.view{display:none}section.view.on{display:block}
+section.view>p,section.view>.filters,section.view>ol,section.view>ul,section.view>#pbars{background:var(--card);border-radius:22px;padding:14px 18px}
+section.view>.filters{padding:10px 14px}
+section.view>p.note{background:none;padding:0 6px}
+section.view>*+*{margin-top:12px}
+section.view>h3{margin:22px 6px 4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.box{background:var(--card);border-radius:26px;padding:20px}
+.box h3{margin-top:0}
+.chbox{background:var(--card);border-radius:26px;padding:20px;margin-bottom:14px}
+.chbox h3{margin:0 0 4px;font-size:21px}
+.chbox h4{font-size:15.5px;margin:16px 0 6px;color:var(--g)}
+.chbox .why{color:var(--mut);font-size:15px;margin-bottom:6px}
+.fs{display:flex;flex-wrap:wrap;gap:6px}
+.f{background:var(--soft);border-radius:12px;padding:6px 12px;display:inline-block;font-weight:700;margin:2px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--rule);padding:7px 8px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-size:13px;font-weight:700;letter-spacing:.03em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border-radius:14px;border:1.5px solid transparent;background:var(--soft);color:var(--ink);font-weight:700}
+.qcard{background:var(--card);border-radius:26px;padding:20px;margin-bottom:14px}
+.qcard .stem{font-weight:700;margin-top:6px}
+.qcard h3{margin-top:8px}
+.opts{display:grid;gap:6px;margin-top:10px}
+.opt{text-align:left;border:1.5px solid transparent;color:var(--ink);font-weight:400;background:var(--soft);border-radius:14px;min-height:44px}
+.opt.pick{border-color:var(--ink)}
+.opt.right{border-color:var(--teal);background:var(--tint);font-weight:700}
+.opt.wrong{color:#8E8A8B;text-decoration:line-through;background:var(--soft)}
+.exp{display:none;margin-top:10px;background:var(--soft);border-radius:14px;padding:10px 14px}
+.done .exp{display:block}
+.score{font-weight:800;color:var(--ink);font-size:17px}
+.sol,.hint{display:none;margin-top:12px;border-radius:16px;padding:12px 16px}
+.hint{background:var(--tint)}
+.sol{background:var(--soft)}
+.sol.on,.hint.on{display:block}
+textarea{width:100%;min-height:90px;font:inherit;font-size:16px;border:1.5px solid transparent;border-radius:14px;padding:10px 12px;background:var(--soft);color:var(--ink);margin-top:10px;line-height:1.5}
+textarea:focus{outline:0;border-color:var(--ink);background:var(--card)}
+.flash{max-width:560px;margin:10px auto;background:var(--card);border-radius:26px;min-height:230px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;cursor:pointer;border:1.5px solid var(--rule)}
+.flash .w{font-size:clamp(22px,4.6vw,30px);font-weight:800;line-height:1.3}
+.flash .m{font-size:19px;color:var(--g);margin-top:12px;font-weight:700;line-height:1.5}
+.flash .en{font-size:14px;color:var(--mut);margin-top:6px}
+.warn{background:var(--otint);padding:10px 14px;border-radius:14px;margin:10px 0;color:var(--ink)}
+.note{font-size:14px;color:var(--mut)}
+ol,ul{padding-left:22px;margin:0 0 12px}
+li{margin-bottom:4px}
+.bar{height:12px;background:var(--teal);border-radius:99px}
+.bar.o{background:var(--orange)}
+.barrow{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.dark{background:var(--hi);color:#fff}
+.dark h3{color:#fff}.dark a{color:#7FD6D0}
+footer{color:var(--mut);font-size:13px}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:4px 0}
+.ck input{width:20px;height:20px;accent-color:var(--teal);margin-top:4px;flex:none}
+@media(max-width:760px){.board{grid-template-columns:minmax(0,1fr);padding:14px}.el small+b+small{display:none}.pt{gap:4px}.el{border-radius:10px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:5px 4px}.barrow{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band hero">
+ <div class="wrap">
+  <div class="toprow"><span class="togs"><button class="tog" id="langb" aria-label="Switch language">EN</button><button class="tog" id="themeb" aria-label="Switch theme"></button></span>
+  <p class="tagl" data-en="# High-school chemistry | GSAT science (chemistry) + G12 final review"># 高中化學｜學測自然（化學）＋ G12 期末考複習</p></div>
+  <h1 data-en="Chemistry Study Hub">高中化學讀書站</h1>
+  <p class="lead" data-en="Built from the G12 final exam and recent GSAT topics, chemistry is split into 8 chapters: key points, multiple choice (auto-marked), written calculations (worked solutions) and exam predictions. Start with the periodic table: tap any element to see its electrons, and switch buttons to see the trends.">依照 G12 期末考題與近年學測考點，把化學分成 8 章：重點整理、選擇題（自動批改）、手寫計算題（附詳解）與考前預測。先從週期表開始：點任一元素看電子排列，切換按鈕看週期趨勢。</p>
+  <div class="board">
+   <div>
+    <div class="modes" id="modes">
+     <button data-m="none" class="pri" data-en="Type">分類</button><button data-m="r" data-en="Atomic radius">原子半徑</button><button data-m="ie" data-en="1st ionization energy">第一游離能</button><button data-m="en" data-en="Electronegativity">電負度</button>
+    </div>
+    <div class="pt" id="pt"></div>
+    <div class="legend" id="legend"></div>
+    <div class="grid2" style="margin-top:14px;gap:10px">
+     <div class="warn" style="margin:0" data-en="<b>Across a period →</b> smaller radius, higher electronegativity, more non-metallic"><b>同週期 →</b> 原子半徑變小、電負度變大、非金屬性變強</div>
+     <div class="warn" style="margin:0;background:var(--tint)" data-en="<b>Down a group ↓</b> larger radius, lower ionization energy, more metallic"><b>同族 ↓</b> 原子半徑變大、游離能變小、金屬性變強</div>
+    </div>
+   </div>
+   <div class="detail" id="detail"></div>
+   <div class="quiz">
+    <span class="pill" data-en="Periodic-table practice">週期表推論練習</span>
+    <span class="q" id="pq"></span>
+    <span id="pf" class="note" aria-live="polite"></span>
+    <button class="pri" id="pnext">出題</button>
+   </div>
+  </div>
+ </div>
+</header>
+
+<nav class="tabs"><div class="wrap" id="tabs">
+ <a href="#chapters" data-en="Chapters">章節重點</a><a href="#radar" data-en="Exam map">考點對照</a><a href="#cards" data-en="Flashcards">必背卡</a><a href="#mcq" data-en="Multiple choice">選擇題</a><a href="#written" data-en="Written">手寫計算題</a><a href="#predict" data-en="Predictions">考前預測</a>
+</div></nav>
+
+<main class="band"><div class="wrap">
+
+<section class="view" id="v-chapters">
+ <h2 data-en="Chapter key points">章節重點</h2>
+ <div class="filters"><select id="cf" aria-label="選擇章節"></select><span class="note" data-en="Each chapter: core ideas, formulas, common traps, what the final tested, past GSAT topics.">每章附：核心觀念、必背公式、常錯陷阱、期末考出現題型、學測考古。</span></div>
+ <div id="chlist"></div>
+</section>
+
+<section class="view" id="v-radar">
+ <h2 data-en="Exam map: final × GSAT">考點對照：期末考 × 學測</h2>
+ <p data-en="About 70 questions from the G12 final (including repeated numbers and sets) are sorted into the 8 chapters and compared with the chemistry questions on the 114 and 115 GSAT science papers. <b>Whatever both exams test is what to study first.</b>">把 G12 期末考約 70 題（含重複題號、題組）逐題歸到 8 章，再對照 114、115 學年度學測自然科的化學題。<b>兩邊都考的，就是最該先讀的。</b></p>
+ <div class="grid2">
+  <div class="box"><h3 data-en="Share of final-exam questions by chapter (approx.)">期末考各章題數占比（約略）</h3><div id="exbars"></div><p class="note" data-en="Sorted by each question's main idea; cross-chapter questions counted once.">依題目主要考的觀念分類；跨章的題目只算一次。</p></div>
+  <div class="box"><h3 data-en="GSAT 114 chemistry (15 questions, 32 points) by chapter">114 學測化學（15 題、32 分）各章題號</h3><div id="gsbars"></div><p class="note" data-en="A question can cover two chapters, so the total is over 15. Chapters follow the Hanlin GSAT 114 analysis; Hanlin lists no numbers for CH8, but the settings of Q53 and Q57 are about energy.">一題可能同時考兩章，所以題數加總大於 15。分章依翰林 114 學測解析；CH8 翰林未列題號，但 Q53、Q57 的情境屬於能源。</p></div>
+ </div>
+ <div class="box" style="margin-top:14px"><h3 data-en="Chapter by chapter">逐章對照表</h3><div class="scroll"><table id="rtab"></table></div></div>
+</section>
+
+<section class="view" id="v-cards">
+ <h2 data-en="Flashcards">必背卡</h2>
+ <div class="filters"><select id="kf" aria-label="選擇類別"></select><button id="kprev" data-en="Previous">上一張</button><button class="pri" id="knext" data-en="Next">下一張</button><span class="note" id="kcount"></span></div>
+ <div class="flash" id="flash" role="button" tabindex="0"><div class="w" id="kw"></div><div class="m" id="km"></div><div class="en" id="ken"></div></div>
+ <p class="note" style="text-align:center" data-en="Tap the card to flip it. Each card also shows the Chinese name, to match the Chinese exam papers.">點卡片翻面。卡上附英文名稱，方便看英文教材或國際課程題目。</p>
+ <div class="box"><h3 data-en="Full list">全部清單</h3><div class="scroll"><table id="ktab"></table></div></div>
+</section>
+
+<section class="view" id="v-mcq">
+ <h2 data-en="Multiple choice">選擇題</h2>
+ <div class="filters"><select id="mf" aria-label="章節"></select><select id="ms" aria-label="來源"><option value="all">全部來源</option><option value="期末">期末考題型</option><option value="學測">仿學測考點</option><option value="題庫">學生題庫（學測自然）</option><option value="AI">AI 預測</option></select><span class="score" id="mscore"></span><button id="mreset" data-en="Start over">重新作答</button></div>
+ <p class="note" data-en="Questions marked Extension go beyond the GSAT: Elective (AST) is elective chemistry tested only on the AST; Beyond high school is university content. Single-answer questions are marked as soon as you tap; for choose two / choose three, pick your answers and press Submit.">標「延伸」的題目超出學測範圍：「分科延伸」是選修化學、分科測驗才考；「超出高中範圍」是大學內容。單選題點一下就批改；標示「應選兩項／三項」的多選題，選好後按「送出」。</p>
+ <div id="mlist"></div>
+</section>
+
+<section class="view" id="v-written">
+ <h2 data-en="Written calculations">手寫計算題</h2>
+ <div class="filters"><select id="wf" aria-label="章節"></select><span class="note" data-en="Write your working on paper first, then press Show solution to check.">先在紙上寫算式，再按「看詳解」對答案。</span></div>
+ <div class="warn" data-en="Rules for written answers (final and GSAT): show working with units; balance equations to the <b>simplest whole numbers</b> with states; write terms in full, e.g. redox reaction, not just oxidation.">寫答案的規則（期末考與學測手寫題都適用）：計算題要列算式並寫單位；反應式要平衡成<b>最簡整數</b>係數並標狀態；名詞寫完整，例如寫「氧化還原反應」，不要只寫「氧化」。</div>
+ <div id="wlist"></div>
+</section>
+
+<section class="view" id="v-predict">
+ <h2 data-en="Exam predictions">考前預測</h2>
+ <div class="grid2">
+  <div class="box dark"><h3 data-en="How this teacher writes exams (from the final)">老師出題習慣（從期末考歸納）</h3><ol id="habits"></ol></div>
+  <div class="box"><h3 data-en="Most likely question types next time">下次考試最可能出的題型</h3><div id="pbars"></div><p class="note" data-en="Bar length = estimated chance, from final-exam counts and how often the GSAT repeated the topic in the last two years.">長條長度＝出現機率的估計，依期末考題數與學測近兩年重複度推算。</p></div>
+ </div>
+ <h3 data-en="Predicted questions (with solutions)">預測題（附詳解）</h3>
+ <div id="plist"></div>
+ <div class="box"><h3 data-en="Night-before checklist">考前一晚檢查清單</h3><div id="cklist"></div><p class="note" data-en="Ticks are saved on this device only.">勾選結果只存在這台裝置。</p></div>
+</section>
+
+<footer class="band" style="padding-left:6px">
+ <p data-en="Sources: the student's G12 final exam with solutions; <a href='https://www.ceec.edu.tw/xmfile?xsmsid=0J052424829869345634'>CEEC past GSAT papers</a>; <a href='https://public.ehanlin.com.tw/pre-exam/gsat/114%E7%BF%B0%E6%9E%97%E5%AD%B8%E6%B8%AC%E7%B2%BE%E5%BD%A9%E8%A7%A3%E6%9E%90-%E8%87%AA%E7%84%B6%E8%80%83%E7%A7%91.pdf'>Hanlin GSAT 114 science analysis</a>. Questions labelled Modeled on GSAT are rewritten practice questions on that year's topic, not the originals; download the originals from CEEC. Student bank questions come from files the student supplied. AI predictions are estimates from the teacher's habits — use with judgement.">資料來源：學生提供的 G12 期末考題與詳解；<a href="https://www.ceec.edu.tw/xmfile?xsmsid=0J052424829869345634">大學入學考試中心 學測歷屆試題</a>；<a href="https://public.ehanlin.com.tw/pre-exam/gsat/114%E7%BF%B0%E6%9E%97%E5%AD%B8%E6%B8%AC%E7%B2%BE%E5%BD%A9%E8%A7%A3%E6%9E%90-%E8%87%AA%E7%84%B6%E8%80%83%E7%A7%91.pdf">翰林 114 學測自然解析</a>。「仿學測」題目是依該年考點改寫的練習題，不是原題；學測原題請到大考中心下載。「AI 預測」為依出題習慣推估，請斟酌使用。</p>
+</footer>
+</div></main>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('chem1_'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('chem1_'+k,JSON.stringify(v))}catch(e){}}};
+/* {H2SO4} → H₂SO₄ ; {SO4^2-} → SO₄²⁻ */
+const chem=x=>{const [b,c]=x.split('^');return b.replace(/([A-Za-z\)\]])(\d+)/g,'$1<sub>$2</sub>')+(c?'<sup>'+c.replace('-','−')+'</sup>':'')};
+const F=s=>String(s).replace(/\{([^{}]+)\}/g,(m,x)=>chem(x));
+const EN={};
+EN.ch=[
+{t:"Composition and Properties of Matter",why:"The big chart-reading chapter: solubility curves, heating curves and phase diagrams appear almost every time.",
+k:["<b>Pure substances</b> (elements, compounds) have fixed melting and boiling points; <b>mixtures</b> (solutions, alloys, air) have no fixed composition.",
+"<b>Physical change</b> only changes state or shape; <b>chemical change</b> makes new substances. Final Q3: silver iodide cloud seeding, activated-carbon deodorizing and alcohol cooling the skin are physical; vinegar removing scale ({CaCO3} reacts with acetic acid) and alum clarifying water ({Al^3+} hydrolyses to colloidal {Al(OH)3}) are chemical.",
+"<b>Separation</b>: filtration (solid/liquid), distillation / fractional distillation (boiling-point difference), extraction (the solute is more soluble in the extracting solvent, which must not mix with the original solvent), recrystallization (for substances whose solubility changes a lot with temperature, e.g. {KNO3}), chromatography (Rf = distance moved by substance ÷ distance moved by solvent), sublimation (iodine, naphthalene).",
+"<b>Which layer is on top</b> depends on density: hexane (0.655) floats on water; dichloromethane (1.33) and chloroform (1.50) sink. Ethanol and acetone mix with water, so they cannot extract from aqueous solutions.",
+"<b>Solubility curves</b>: a positive slope means dissolving is endothermic; a negative slope means it is exothermic ({Na2SO4} above 32.4 °C). Mass crystallized on cooling = difference in solubility (for the same mass of water). <b>Gas</b> solubility falls as temperature rises and rises with pressure.",
+"<b>Phase diagram</b>: at the triple point three phases coexist; water's solid–liquid line has a negative slope (pressure melts ice).",
+"<b>[Extension · elective] Gases</b>: ideal-gas assumptions (molecules take up no volume, no attractions, perfectly elastic collisions); real gases behave most ideally at high temperature and low pressure. At the same temperature all gases have the same average kinetic energy, but speed is inversely proportional to √M; Graham's law r₁/r₂ = √(M₂/M₁).",
+"<b>Heating curve</b>: on a slope Q = m·s·ΔT; on a plateau the substance changes phase, Q = n·ΔH, and the temperature stays constant. Heat of vaporization is usually much larger than heat of fusion, so the boiling plateau is longer."],
+f:["Q = m·s·ΔT","Phase change Q = n·ΔH","Crystallized = (S_high − S_low) × water ÷ 100","Rf = substance distance ÷ solvent distance"],
+trap:["On a plateau the temperature doesn't change, but the substance is still absorbing heat.","A negative slope means dissolving is exothermic, so dissolving in that range makes the water <b>warmer</b> (the trap in final Q13).","A saturated solution's mass includes both water and solute; find the mass of water first."],
+ex:["Q3 chemical vs physical properties","Q13, Q12 solubility curves","Q14 solvent property table and extraction","Q11 solubility table","Q15, Q16 heating curves (3 questions)","Heating {CuSO4·5H2O} to drive off water"],
+gs:["GSAT 114 Q30 recrystallization and purification ({KNO3}, {NaCl})","GSAT 114 Q34 gas solubility vs temperature (burping after soda)","GSAT 114 Q29 extraction (isooctane)","GSAT 115 Q20 phase diagram + heats of fusion and vaporization","GSAT 115 Q25 lab techniques for extracting potassium from bananas"]},
+{t:"Atomic Structure and the Periodic Table",why:"A favourite of the final's written sets: deducing elements from the periodic table, and Rutherford scattering.",
+k:["<b>Atomic models</b>: Dalton (solid sphere) → Thomson (discovered the electron, plum-pudding model) → Rutherford (α-scattering: most pass straight through, so the atom is mostly empty; a few bounce back at large angles, so positive charge and mass sit in a tiny nucleus) → Bohr (energy levels) → quantum mechanics.",
+"An atom is about 10<sup>−10</sup> m across and a nucleus about 10<sup>−15</sup> m (about 10<sup>5</sup> times smaller), so nuclear density is enormous (about 10<sup>14</sup> g/cm³).",
+"<b>Mass number A = protons Z + neutrons N</b>. Isotopes have the same number of protons but different numbers of neutrons, and almost identical chemistry.",
+"<b>Electron arrangement</b> (Z ≤ 20): K shell 2, L shell 8, M shell 8, then N. For main-group elements, valence electrons = group number (A groups); period = number of shells.",
+"<b>Periodic trends</b>: across a period (left → right) atomic radius decreases, electronegativity and non-metallic character increase, and first ionization energy generally increases; down a group radius and metallic character increase. Highest oxides: basic on the left ({NaOH}), acidic on the right ({HClO4}).",
+"<b>Isoelectronic ions</b> (e.g. {O^2-}, {F^-}, {Na^+}, {Mg^2+}, all 2, 8): the larger the nuclear charge, the smaller the radius.",
+"<b>Nuclear reactions</b>: total mass number and total atomic number are conserved. α = <sup>4</sup><sub>2</sub>He; β = an electron (a neutron becomes a proton, Z +1). Fission (uranium-235) and fusion (hydrogen isotopes) obey <b>mass–energy conservation</b> E = Δmc², not simple conservation of mass.",
+"<b>Half-life</b>: remaining = original × (1/2)<sup>t/T</sup>. Iodine-131 β-decays to xenon-131 with a half-life of about 8 days.",
+"Element 120: period 7 ends at 118, so 119 and 120 are in period 8; 120 is in group 2 (IIA)."],
+f:["A = Z + N","electrons = Z − ion charge","N = N₀(1/2)^(t/T)","α decay: A −4, Z −2","β decay: A unchanged, Z +1"],
+trap:["Radius shrinks to the right, so F is smaller than O and Na is larger than Mg.","First ionization energy has exceptions: Be > B, N > O (enrichment).","Most non-metallic element: F; most metallic of the first 20: K."],
+ex:["Q7, Q8 deduce five main-group elements (C, O, F, Na, Mg)","Q15 deduce elements X, Y, Z","Rutherford scattering set 17–19 (incl. nuclear density)","Periodic-table set 17–22 (incl. element 120)","Q14 β decay of iodine-131","Q7 conservation in nuclear reactions"],
+gs:["GSAT 115 Q23 five elements on a periodic table: ionization, non-metallic character, isotopes, radius, electron affinity","GSAT 114 Q52 Lewis structures and valence electrons (•OH)","GSAT 114 Q24 atomic energy levels (mostly physics)"]},
+{t:"Chemical Bonding and Molecular Structure",why:"The GSAT tests Lewis structures and 'like dissolves like' every year; the final uses iodine's colour to test solvent polarity.",
+k:["<b>Ionic bonds</b>: metal + non-metal; ionic crystals with high melting points. Solids don't conduct, but melts and solutions do ({NaCl}).",
+"<b>Covalent bonds</b>: non-metals share electron pairs. Molecular substances ({H2O}, {CO2}) have low melting and boiling points; network solids (diamond, graphite, {SiO2}) melt at very high temperatures.",
+"<b>Metallic bonds</b>: metal cations in a sea of free electrons, so metals conduct heat and electricity and are malleable.",
+"<b>Lewis structures</b> (octet rule): {H2O} 2 lone pairs, {NH3} 1, {CH4} 0, {C2H4} has a C=C double bond, {CO2} is O=C=O (4 lone pairs in total), CO is C≡O (one lone pair each on C and O), methanol {CH3OH} (2 lone pairs on O). GSAT 113 asked for CO, methanol and 1-propanol.",
+"<b>Shape and polarity</b>: {CO2} linear, non-polar; {H2O} bent, polar; {NH3} trigonal pyramidal, polar; {CH4}, {CCl4} tetrahedral, non-polar.",
+"<b>Like dissolves like</b>: polar solvents dissolve polar or ionic substances; non-polar solvents dissolve non-polar ones. Iodine {I2} is <b>violet</b> in hexane or CCl₄ and <b>brown</b> in oxygen-containing solvents such as acetone, ethanol, ether and ethyl acetate (final Q10).",
+"<b>Hydrogen bonds</b> form only when H is bonded to N, O or F. For similar molar masses, boiling point: hydrogen bonding > polar > non-polar, e.g. ethanol (78 °C) vs dimethyl ether (−24 °C); {H2O} boils higher than {H2S}.",
+"Small alcohols (methanol, ethanol, 1-propanol) mix with water in all proportions; the longer the carbon chain, the more hydrophobic and the less soluble."],
+f:["Polar molecule: polar bonds + unsymmetrical shape","b.p.: H-bonding > polar > non-polar (similar molar mass)"],
+trap:["{CO2} has polar bonds but is symmetrical, so the molecule is non-polar.","Count lone pairs on every atom: {CO2} has 4, not 0.","Sodium metal has metallic bonding (GSAT 115 Q24 asks for its particle picture), not ionic bonding."],
+ex:["Q10 identify four organic solvents (miscibility, iodine colour, volatility)","Q14 relative polarity and solubility","Q1(E) DEET is hydrophobic"],
+gs:["GSAT 115 Q24 particle picture of sodium metal","GSAT 115 Q42 draw lone pairs on the nicotine structure","GSAT 114 Q52 Lewis structures","GSAT 113 draw CO, methanol and 1-propanol"]},
+{t:"Formulas and Stoichiometry",why:"The heaviest chapter in the final (about a quarter): atom economy came up twice, and balance problems twice.",
+k:["<b>Mole</b>: 1 mol = 6.02×10<sup>23</sup> particles. n = mass ÷ molar mass = gas volume ÷ molar volume (22.4 L at 0 °C, 1 atm; 24.5 L at 25 °C, 1 atm).",
+"<b>Empirical and molecular formulas</b>: divide each mass percent by its atomic mass and reduce to the simplest whole-number ratio; molecular formula = empirical formula × n (n = molar mass ÷ empirical formula mass).",
+"<b>Combustion analysis</b>: the products pass first through <b>magnesium perchlorate</b> (absorbs {H2O}), then <b>{NaOH}</b> (absorbs {CO2}). C = {CO2} × 12/44, H = {H2O} × 2/18, O = sample − C − H. The order can't be swapped, because {NaOH} also absorbs water.",
+"<b>Coefficient ratio = mole ratio = gas volume ratio at the same T and P</b>. Final Q8: a Zr : {H2} mole ratio of 1 : 2 picks the equation.",
+"<b>Limiting reagent</b>: divide each reactant's moles by its coefficient; the smallest is limiting and sets the amount of product. Percent yield = actual ÷ theoretical × 100%.",
+"<b>Atom economy</b> (green chemistry) = mass of desired product ÷ total mass of all products × 100% (from the balanced equation). Final: DEET 84%, acetylene from calcium carbide 26%.",
+"<b>Concentration</b>: mass percent, ppm (solute ÷ solution × 10<sup>6</sup>), molarity M = mol solute ÷ L solution. From mass percent: M = 1000 × density × w% ÷ molar mass. Dilution: M₁V₁ = M₂V₂. With a hydrate, take out the water before counting solute (final Q19 {Na2C2O4·2H2O}).",
+"<b>Balance problems</b>: open beakers let {H2} escape. The balance stays level when both sides lose the same mass of gas (final Q4 Mg vs Cu–Al alloy; the Zn–Cu alloy problem).",
+"<b>Mixture problems</b>: set unknowns and write an equation from conservation of one element's mass (final Q12 FeS and {FeSO4})."],
+f:["n = W/M = V/22.4 = particles ÷ 6.02×10²³","M = 1000·d·w% ÷ molar mass","M₁V₁ = M₂V₂","% yield = actual ÷ theoretical × 100%","Atom economy = desired ÷ all products × 100%","C = CO₂×12/44, H = H₂O×2/18"],
+trap:["Atom economy uses the balanced equation, not the amount you actually got; percent yield uses the actual amount.","For a hydrate, include the water in the formula mass but not in the solute mass.","Density × volume gives the mass of the <b>solution</b>, not the solvent.","Copper doesn't react with dilute HCl or H₂SO₄, so it gives no hydrogen."],
+ex:["Q2 atom economy of DEET","Q18 atom economy of acetylene from calcium carbide","Q4 balance problem (Mg vs Cu–Al alloy)","Q15 Zn–Cu alloy and balance readings","Q8 choose the equation from a mole ratio","Q11 combustion analysis of a plastic (polylactic acid)","Q12 FeS and {FeSO4} mixture","Q19 sodium oxalate concentration","Q16 propene mixed with air","Q11 molecular formula of xylitol","Set 5–7 balancing, gaseous products, yield","Ostwald process: nitric acid concentration and ammonia volume","Comparing three sulfuric acid solutions","Diluting concentrated sulfuric acid"],
+gs:["GSAT 114 Q32 molecular formula of ractopamine from mass percent ({C18H23NO3})","GSAT 114 Q36 stoichiometry with a side reaction (moles of methanol)","GSAT 114 Q56(a) propane's formula and molar mass","GSAT 115 Q44–46 ZnS quantum dots: yield, moles, mass per dot","GSAT 115 Q27 decomposition at 600 °C: mass loss and coefficients"]},
+{t:"Reactions and Energy",why:"Hess's law and comparing heats of combustion are the calculation focus shared by the final and the GSAT.",
+k:["<b>Balancing equations</b>: balance elements that appear in only one reactant and one product first, O and H last; reduce to the <b>simplest whole numbers</b> (GSAT written answers lose marks otherwise).",
+"<b>Exothermic ΔH < 0, endothermic ΔH > 0</b>. Thermochemical equations need states (s)(l)(g)(aq); double the coefficients and ΔH doubles; reverse the reaction and ΔH changes sign.",
+"<b>Enthalpy of formation</b>: heat to make 1 mol of a compound from its elements in their most stable states. Elements in their most stable state ({H2}(g), {O2}(g), C(graphite)) have ΔHf = 0.",
+"<b>Enthalpy of combustion</b>: heat released when 1 mol burns completely (products {CO2}(g), {H2O}(l)); always negative.",
+"<b>Hess's law</b>: ΔH depends only on the start and end. ΔH = Σ ΔHf(products) − Σ ΔHf(reactants), or add and subtract known equations (final Q5: propene's heat of combustion from ethene's).",
+"<b>[Extension · elective] Chemical equilibrium</b>: Le Chatelier's principle — an equilibrium shifts to oppose a change. Heating an exothermic reaction shifts it left; higher pressure shifts toward fewer moles of gas; removing product shifts it right; a catalyst, or inert gas at constant volume, causes no shift.",
+"<b>[Extension · university] Gibbs free energy</b>: ΔG = ΔH − TΔS; a reaction is spontaneous when ΔG < 0. With ΔH > 0 and ΔS > 0 it becomes spontaneous at high temperature.",
+"<b>Alkane heats of combustion</b>: each extra {CH2} adds about 650–660 kJ/mol. Per gram, methane releases the most (highest proportion of H).",
+"<b>Useful data</b>: methane −890, ethane −1560, propane −2220, butane −2878 kJ/mol; ΔHf of {CO2} −394, {H2O}(l) −286 kJ/mol."],
+f:["ΔH = ΣΔHf(products) − ΣΔHf(reactants)","ΔH = ΣΔHc(reactants) − ΣΔHc(products)","Heat released = n × |ΔH|","Q = m·s·ΔT (heat → temperature rise)"],
+trap:["With heats of combustion it's reactants minus products — the opposite of heats of formation.","{H2O}(g) and {H2O}(l) have different heats of formation; check the state.","Heat of combustion is per 1 mol of fuel; adjust if the coefficient isn't 1."],
+ex:["Q5 Hess's law: propene's heat of combustion","Greenhouse gases: which alkane emits least CO₂ for the same heat","Rocket propellant: hydrazine + hydrogen peroxide","Biofuel set: heat of combustion of ethanol","Molar heats of fusion and vaporization from a heating curve"],
+gs:["GSAT 114 Q55 heat of combustion per gram of alkanes","GSAT 114 Q56(b) linear estimate of propane's heat of combustion (about 2217 kJ/mol)","GSAT 114 Q54 balanced equation for {TiCl4} + water","GSAT 114 Q31 neutralization is exothermic","GSAT 115 Q22 burning white phosphorus: Q from heats of formation","GSAT 115 Q20 heat for phase changes"]},
+{t:"Aqueous Solutions: Acids, Bases and Redox",why:"Reading indicators, the pH of salt solutions and the activity series are must-know concept questions.",
+k:["<b>Strong acids</b>: {HCl}, HBr, HI, {HNO3}, {H2SO4}, {HClO4}; <b>strong bases</b>: {NaOH}, KOH, {Ca(OH)2}, {Ba(OH)2}. Acetic acid and ammonia are weak.",
+"<b>pH = −log[{H^+}]</b>. At 25 °C Kw = 10<sup>−14</sup> and pH + pOH = 14. Kw grows with temperature, so pure water at 100 °C has pH < 7 but is still neutral; at 10 °C its pH is above 7 (final Q20).",
+"<b>Dilution</b>: diluting an acid or base again and again only brings the pH close to 7, never past it.",
+"<b>Indicators</b>: phenolphthalein 8–10 (colourless → red), methyl orange 3.1–4.4 (red → yellow), methyl red 4.2–6.3 (red → yellow), bromothymol blue 6.0–7.6 (yellow → blue), litmus 4.5–8.3 (red → blue). Colourless phenolphthalein only means pH < 8: acidic, neutral or weakly basic (final Q9).",
+"<b>Neutralization</b>: at the equivalence point mol {H^+} = mol {OH^-}. Salt solutions: strong acid + weak base ({NH4Cl}) acidic; weak acid + strong base ({CH3COONa}, {NaHCO3}, {Na2CO3}) basic; strong + strong ({NaCl}) neutral.",
+"<b>[Extension · elective] Buffers</b>: a weak acid + its conjugate base (e.g. {CH3COOH} + {CH3COO^-}) keeps the pH almost constant when a little acid or base is added. Partly neutralizing an excess of weak acid with a strong base also makes a buffer.",
+"<b>Redox</b>: losing electrons, oxidation number up = oxidation; gaining electrons, oxidation number down = reduction. The oxidizing agent is itself reduced.",
+"<b>Activity series</b>: K > Na > Ca > Mg > Al > Zn > Fe > Ni > Sn > Pb > (H) > Cu > Hg > Ag > Pt > Au. A more active metal displaces the ions of a less active one; iron added to {AgNO3} + {Cu(NO3)2} <b>displaces Ag first</b>.",
+"<b>Cells</b>: oxidation at the negative electrode (anode), reduction at the positive electrode (cathode). Alkaline hydrogen–oxygen fuel cell: positive {O2} + 2{H2O} + 4e⁻ → 4{OH^-}; negative {H2} + 2{OH^-} → 2{H2O} + 2e⁻ (the trap in final Q7).",
+"<b>Permanganate titration</b>: {MnO4^-} + 5{Fe^2+} + 8{H^+} → {Mn^2+} + 5{Fe^3+} + 4{H2O}; the end point is a faint pink-purple that doesn't fade."],
+f:["pH = −log[H⁺]","pH + pOH = 14 (25 °C)","Neutralization: n·M·V (acid) = n·M·V (base)","Oxidation number up = oxidation = loses e⁻"],
+trap:["In GSAT written answers write 'redox reaction' in full; 'oxidation' alone loses marks.","{SO2} and {CO2} give acidic solutions; {CaO} and sodium give basic ones; baking soda solution is weakly basic.","{Ca(OH)2} gives 2 {OH^-} per formula unit — don't forget the 2."],
+ex:["Q9 phenolphthalein in a U-tube neutralization","Q20 which solutions have pH < 7 (temperature, Kw, salt hydrolysis)","Q13 everyday acids and bases (choose three)","Q9 iron powder in silver nitrate + copper nitrate","Q12 experiment 2: {KMnO4} titration","Q7 fuel-cell electrode reactions"],
+gs:["GSAT 115 Q19 which solution turns blue litmus red","GSAT 115 Q21 compare [{H^+}] from indicator colours","GSAT 114 Q29 acid strength ({HCl}, {H2SO4}, acetic acid)","GSAT 114 Q31 esterification vs neutralization, electrolytes","GSAT 114 Q35 {Cu2O} photocatalysis turns {CO2} into methanol (redox)","GSAT 114 Q52 water splitting is an endothermic redox reaction"]},
+{t:"Organic and Everyday Chemistry",why:"The star of context questions: insect repellent, detergents, plastics and proteins all come wrapped in organic chemistry.",
+k:["<b>Hydrocarbons</b>: alkanes C<sub>n</sub>H<sub>2n+2</sub>, alkenes C<sub>n</sub>H<sub>2n</sub>, alkynes C<sub>n</sub>H<sub>2n−2</sub>; benzene {C6H6}.",
+"<b>Functional groups</b>: alcohol −OH, ether −O−, aldehyde −CHO, ketone −CO−, carboxylic acid −COOH, ester −COO−, amine −{NH2}, amide −CON−. DEET is an amide, close to neutral, and doesn't turn phenolphthalein pink (final Q1).",
+"<b>Skeletal (line) formulas</b>: every corner and line end is a C; add H until each C has 4 bonds. The GSAT asked for molecular formulas from structures two years running (114 beer bitterness compounds, 115 benzylacetone).",
+"<b>Esterification</b>: acid + alcohol ⇌ ester + water (conc. sulfuric acid catalyses and absorbs water); <b>saponification</b>: fat + {NaOH} → soap (sodium salts of fatty acids) + glycerol.",
+"<b>Surfactants</b>: one end loves water, the other loves oil; they wrap grease into micelles. Soap forms a precipitate with {Ca^2+} and {Mg^2+} in hard water and stops working; synthetic detergents (sodium dodecylbenzenesulfonate) are unaffected (final capsanthin set).",
+"<b>Polymers</b>: addition (PE, PP, PVC, PS); condensation (nylon, PET polyester, PLA, proteins). Natural: starch and cellulose (monomer glucose), proteins (amino acids joined by peptide bonds), DNA/RNA (nucleotides). <b>Fats are not polymers</b>.",
+"A condensation product of amino acids with a molar mass below 5000 is a polypeptide; above that, a protein.",
+"<b>Tests</b>: starch turns blue with {I2} (not with KI); protein turns yellow with conc. nitric acid (xanthoproteic test) and smells of burnt feathers; flame colours Na yellow, K lilac, Ca brick red, Cu green, Li crimson; {CO2} turns limewater milky."],
+f:["Alkane CₙH₂ₙ₊₂, alkene CₙH₂ₙ, alkyne CₙH₂ₙ₋₂","Degree of unsaturation = (2C + 2 + N − H − X) ÷ 2"],
+trap:["{BaCl2} can't tell {H2SO4} from {AgNO3}: both give a white precipitate.","Limewater tests for {CO2}, not CO.","Amides and esters are not bases and don't turn phenolphthalein pink."],
+ex:["Q1 DEET functional groups and properties","Q6 matching tests and separations (count the correct pairs)","Everyday chemistry statements (Q1, Q2 on p.13)","Q3 polypeptides vs proteins","Set 4–8 capsanthin, soap, synthetic detergent and hard water","Q11 polylactic acid"],
+gs:["GSAT 114 Q28 structures and formulas of beer bitterness compounds","GSAT 114 Q33 polymers and monomers","GSAT 114 Q31 esterification","GSAT 115 Q42–43 benzylacetone and nicotine: formulas and properties","GSAT 115 Q26 organic statements in the banana potassium experiment"]},
+{t:"Chemistry, Energy and the Environment",why:"The final's written sets often use this chapter as the setting: the Ostwald process, biofuels, BOD/COD.",
+k:["<b>Fossil fuels</b>: coal, petroleum (fractional distillation), natural gas (mainly methane), LPG (propane and butane).",
+"<b>Octane rating</b>: 95 unleaded means its anti-knock performance equals a mixture of 95% isooctane and 5% n-heptane; it does <b>not</b> contain 95% isooctane (final Q7).",
+"<b>Biofuels</b>: ethanol from sugarcane or corn is renewable, not a fossil fuel. Cellulose hydrolyses to glucose, and glucose ferments to ethanol: {C6H12O6} → 2{C2H5OH} + 2{CO2}.",
+"<b>Nuclear energy</b>: fission (power plants), fusion (the Sun). At Fukushima, zirconium cladding reacted with hot steam to make {H2}: Zr + 2{H2O} → {ZrO2} + 2{H2}.",
+"<b>Green chemistry</b>: higher atom economy, less waste, renewable feedstocks and catalysts (photocatalysts {TiO2}, {Cu2O}).",
+"<b>Air pollution</b>: greenhouse gases {CO2}, {CH4}, {N2O}; acid rain from {SO2}, {NO2}; burning chlorine-containing materials (old furniture, plywood, PVC) incompletely makes dioxins (final Q14).",
+"<b>Water quality</b>: dissolved oxygen DO; BOD = oxygen used by microbes breaking down organic matter at 20 °C over 5 days; COD = oxygen demand measured with a chemical oxidant. COD is usually higher than BOD because some substances can't be broken down by microbes but can be oxidized chemically.",
+"<b>Ostwald process</b> for nitric acid: 4{NH3} + 5{O2} → 4NO + 6{H2O} (Pt catalyst); 2NO + {O2} → 2{NO2}; 3{NO2} + {H2O} → 2{HNO3} + NO. With NO recycled the overall reaction is {NH3} + 2{O2} → {HNO3} + {H2O}: 1 mol ammonia gives 1 mol nitric acid.",
+"<b>Haber process</b>: {N2} + 3{H2} ⇌ 2{NH3}."],
+f:["BOD, COD in ppm (mg O₂/L)","NH₃ : HNO₃ = 1 : 1 (Ostwald overall)"],
+trap:["For the same heat, methane emits less {CO2} than propane or butane (more H).","Nuclear reactions don't conserve mass, but they do conserve mass–energy.","A high BOD means heavy organic pollution and water stripped of oxygen."],
+ex:["Q7 energy statements (count the correct ones)","Q8 Fukushima: zirconium and steam","Q14 dioxins and air pollution","Ostwald process set 17–19","Biofuel set 17–19","Water oxygen-demand set 17–19","Q18 banana ripening agent (context)"],
+gs:["GSAT 114 Q57 burning natural gas vs LPG","GSAT 114 Q50–53 {TiO2} photocatalytic hydrogen (ratio from a graph)","GSAT 114 Q35 photocatalytic conversion of {CO2} to methanol","GSAT 111 Q55 adsorbent removing hexavalent chromium (variables)"]}];
+EN.concl=["Practise chart questions","Practise written deductions","Concepts and drawing structures","Top priority: drill the calculations","Hess's law every time","Concept questions every time","Regular in context questions","Setting for written sets"];
+EN.hb=["<b>News stories wrapping textbook calculations</b>: dengue repellent, the Fukushima accident, banana ripening, dioxins, xylitol. The stems are long, but the question is always a textbook formula — find what you're asked to calculate first.","<b>Stoichiometry is about a quarter of the paper</b>: atom economy twice, balance problems (escaping gas lowers the mass) twice.","<b>'How many are correct?' counting questions</b> (Q6, Q7): judge every statement; elimination doesn't work.","<b>Written sets are always questions 17–19</b>: Ostwald process, Rutherford scattering, biofuels, BOD/COD, periodic-table deduction. Balance equations to the simplest whole numbers.","<b>Reading charts</b>: solubility curves (2), heating curves (3), a solvent property table (1).","<b>Multiple answers marked 'choose two / three'</b>, the same as the GSAT mixed format.","<b>Strong overlap with the GSAT</b>: the final mostly uses GSAT-style questions, so preparing GSAT topics also prepares you for the final."];
+EN.pb=["Stoichiometry (yield, atom economy)","Balance problems / escaping gas","Hess's law, heats of combustion","Deducing elements on the periodic table","Solubility and heating curves","Acid–base pH and indicators","Organic functional groups, polymers","Combustion analysis to a formula","Activity series, redox","Energy and environment context sets"];
+EN.ck=["I can convert with n = W/M = V/22.4, and know the molar volume is 24.5 L at 25 °C","I can tell percent yield from atom economy","Combustion analysis: Mg(ClO₄)₂ absorbs water, NaOH absorbs CO₂, and the order can't be swapped","Balance problems: added metal − escaping H₂","Hess's law: formation is products − reactants; combustion is reactants − products","I can get period and group from an electron arrangement and compare atomic and ionic radii","I know the ranges of phenolphthalein, methyl orange, litmus and bromothymol blue","Strong acid + weak base salts are acidic; weak acid + strong base salts are basic","I know the activity series down to Au and which metal is displaced first","I can draw Lewis structures for H₂O, NH₃, CO₂, CO and CH₃OH","I recognise alcohol, ether, ketone, carboxylic acid, ester and amide groups","I can tell addition from condensation polymers, and know fats aren't polymers","I can write the three Ostwald steps and the two biofuel steps","I know why COD > BOD and where dioxins come from","Written answers: simplest whole-number coefficients, units, terms written in full"];
+
+EN.m=[
+{q:"Which of these uses involve <b>chemical properties</b>? ① dry ice for stage fog ② baking soda making dough rise ③ activated carbon filtering water ④ iron-powder hand warmers heating up ⑤ liquid nitrogen freezing food",o:["①③","②④","②③④","①⑤","②④⑤"],e:"② Baking soda decomposes on heating to give {CO2}: 2{NaHCO3} → {Na2CO3} + {H2O} + {CO2}; ④ iron oxidizes and releases heat. ① and ⑤ are phase changes and ③ is physical adsorption — all physical properties."},
+{q:"What is the best way to get fairly pure {KNO3} from {KNO3} containing a little {NaCl}?",o:["Distillation","Recrystallization from water","Extraction with hexane","Simple filtration","Sublimation"],e:"{KNO3}'s solubility changes a lot with temperature while {NaCl}'s barely changes. Dissolve in hot water and cool: mostly {KNO3} crystallizes and {NaCl} stays in solution."},
+{q:"Which solvent (density in g/cm³) can extract iodine from iodine water and ends up as the <b>top</b> layer?",o:["Ethanol (0.789)","Acetone (0.791)","Dichloromethane (1.326)","Hexane (0.655)","Chloroform (1.498)"],e:"The extracting solvent must not mix with water, so ethanol and acetone are out. Dichloromethane and chloroform are denser than water and sink; hexane is less dense and floats, and iodine in it is violet."},
+{q:"Opening a soda makes it fizz, and drinking it makes you burp. What is the main reason?",o:["{CO2} is less soluble at lower pressure and higher temperature","{CO2} reacts with water and releases heat","{CO2} is more soluble at higher temperature","Stomach acid reacts with {CO2} to make gas","Sugar breaks down in the stomach into {CO2}"],e:"Opening the bottle lowers the pressure, and in your body the drink warms to body temperature; both lower {CO2}'s solubility, so the extra gas escapes."},
+{q:"0.50 mol of a solid is heated by a steady 12 kJ per minute. The boiling plateau on its heating curve lasts 3.5 minutes. What is its molar heat of vaporization (kJ/mol)?",o:["8.4","42","84","168","420"],e:"All the heat on the plateau goes into vaporizing: 12 × 3.5 = 42 kJ; 42 ÷ 0.50 = 84 kJ/mol."},
+{q:"An atom's M shell holds as many electrons as its K shell. Which element is it?",o:["Be","Mg","Ca","Si","S"],e:"The K shell holds 2, so the M shell also holds 2: arrangement 2, 8, 2, atomic number 12 — magnesium."},
+{q:"Rank {O^2-}, {F^-}, {Na^+}, {Mg^2+} from largest to smallest radius.",o:["{O^2-} > {F^-} > {Na^+} > {Mg^2+}","{Mg^2+} > {Na^+} > {F^-} > {O^2-}","{F^-} > {O^2-} > {Mg^2+} > {Na^+}","{Na^+} > {Mg^2+} > {O^2-} > {F^-}","All the same size"],e:"All four are isoelectronic (2, 8). Nuclear charge O(8) < F(9) < Na(11) < Mg(12); the more charge, the tighter the pull on the electrons and the smaller the ion."},
+{q:"Which statements about period 3 from Na to Cl are correct? (Choose two)",o:["Atomic radius increases","Non-metallic character increases","The highest oxides give increasingly acidic solutions","All have the same number of valence electrons","Na has the highest first ionization energy"],e:"Across a period radius decreases, non-metallic character increases, and the oxides go from basic ({Na2O}) to acidic ({Cl2O7} → {HClO4}). Valence electrons rise from 1 to 7; Na has the lowest first ionization energy."},
+{q:"Iodine-131 has a half-life of about 8 days and undergoes β decay. Which is correct?",o:["The atomic number drops by 1","The mass number drops by 4","After 24 days, 1/3 remains","After 24 days, 1/8 remains","The product is tellurium-131"],e:"24 ÷ 8 = 3 half-lives, (1/2)³ = 1/8. In β decay a neutron turns into a proton: mass number unchanged, atomic number +1, giving xenon-131 (Z = 54)."},
+{q:"In Rutherford's α-scattering experiment most α particles passed straight through the gold foil and very few were deflected at large angles. What can be concluded?",o:["Positive charge is spread evenly through the atom","The atom is mostly empty; positive charge and mass are concentrated in a tiny nucleus","Electrons move in fixed orbits","The nucleus is made of protons and neutrons","Electrons are very heavy"],e:"Most pass through → the atom is mostly empty space; a few deflect strongly → they hit a tiny, positive, very heavy nucleus. Neutrons were found later by Chadwick and can't be concluded from this experiment."},
+{q:"In Lewis structures, which molecule has the most lone pairs in total?",o:["{CH4}","{NH3}","{H2O}","{CO2}","{C2H4}"],e:"Lone pairs: {CH4} 0, {NH3} 1, {H2O} 2, {CO2} 4 (2 on each O), {C2H4} 0."},
+{q:"Which is a polar molecule?",o:["{CO2}","{CH4}","{NH3}","{CCl4}","{N2}"],e:"{NH3} is trigonal pyramidal with a lone pair on N, so it is unsymmetrical and polar. {CO2}, {CH4} and {CCl4} are symmetrical; {N2} has a non-polar bond."},
+{q:"A substance melts at 801 °C, does not conduct as a solid, but conducts when molten or dissolved. It is most likely:",o:["Diamond","Sodium chloride","Sodium","Ice","Sucrose"],e:"High melting point, no conduction as a solid, conduction when molten: an ionic compound. Diamond never conducts; sodium conducts as a solid; ice and sucrose melt low and don't conduct."},
+{q:"A little iodine is dissolved in each solvent. Which solution is violet?",o:["Ethanol","Acetone","Diethyl ether","Hexane","Ethyl acetate"],e:"Iodine is violet in non-polar solvents (hexane, CCl₄) and brown in oxygen-containing solvents."},
+{q:"Which boiling-point comparisons are correct? (Choose two)",o:["{H2O} > {H2S}","{CH4} > {SiH4}","{C2H5OH} > {CH3OCH3}","HF < HCl","n-pentane < neopentane"],e:"{H2O} and ethanol hydrogen-bond, so they boil higher. {CH4} is lighter and boils below {SiH4}; HF hydrogen-bonds and boils above HCl; n-pentane (36 °C) is longer and boils above neopentane (9.5 °C)."},
+{q:"Quicklime is made by heating limestone: {CaCO3} → {CaO} + {CO2}. What is the atom economy? (Ca = 40)",o:["44%","50%","56%","78%","100%"],e:"Desired product {CaO} = 56; all products = 56 + 44 = 100. Atom economy = 56 ÷ 100 × 100% = 56%."},
+{q:"A compound is 40.0% C, 6.7% H and 53.3% O by mass, with molar mass 180. What is its molecular formula?",o:["{CH2O}","{C2H4O2}","{C3H6O3}","{C6H12O6}","{C6H6O6}"],e:"C: 40.0/12 = 3.33; H: 6.7/1 = 6.7; O: 53.3/16 = 3.33 → 1 : 2 : 1, empirical formula {CH2O} (30). 180 ÷ 30 = 6, so {C6H12O6}."},
+{q:"10.0 g of Zn–Cu alloy reacts with excess dilute HCl and gives 0.10 g of hydrogen. What is the mass percent of copper? (Zn = 65)",o:["32.5%","50.0%","67.5%","75.0%","96.8%"],e:"Zn + 2HCl → {ZnCl2} + {H2}. {H2} = 0.10 ÷ 2 = 0.050 mol = mol Zn; Zn = 0.050 × 65 = 3.25 g. Cu = 10.0 − 3.25 = 6.75 g → 67.5%. Copper doesn't react with dilute HCl."},
+{q:"98% sulfuric acid has a specific gravity of 1.84. What is its molarity?",o:["9.2","10.0","18.0","18.4","36.8"],e:"M = 1000 × 1.84 × 0.98 ÷ 98 = 18.4 M."},
+{q:"4.0 g of hydrogen and 16.0 g of oxygen are mixed and ignited. What is the most water that can form?",o:["9 g","18 g","20 g","36 g","40 g"],e:"2{H2} + {O2} → 2{H2O}. {H2} 2.0 mol (÷2 = 1.0); {O2} 0.50 mol (÷1 = 0.50), so {O2} is limiting. {H2O} = 1.0 mol = 18 g, with 1.0 mol {H2} left over."},
+{q:"0.70 g of a hydrocarbon burns completely to 2.20 g {CO2} and 0.90 g {H2O}. Its molar mass is 70. What is its formula?",o:["{C5H12}","{C5H10}","{C4H8}","{C6H12}","{C4H10}"],e:"C = 2.20 × 12/44 = 0.60 g (0.050 mol); H = 0.90 × 2/18 = 0.10 g (0.10 mol); 0.60 + 0.10 = 0.70, so no oxygen. C : H = 1 : 2, empirical {CH2} (14); 70 ÷ 14 = 5 → {C5H10}."},
+{q:"Balance {C3H8} + {O2} → {CO2} + {H2O}. What is the sum of the simplest whole-number coefficients?",o:["10","12","13","15","26"],e:"{C3H8} + 5{O2} → 3{CO2} + 4{H2O}: 1 + 5 + 3 + 4 = 13."},
+{q:"Heats of formation (kJ/mol): {CO2}(g) −394, {H2O}(l) −286, {CH4}(g) −75. What is methane's molar heat of combustion?",o:["−605 kJ","−680 kJ","−891 kJ","−966 kJ","−1041 kJ"],e:"{CH4} + 2{O2} → {CO2} + 2{H2O}. ΔH = [−394 + 2(−286)] − (−75) = −966 + 75 = −891 kJ."},
+{q:"Molar heats of combustion (kJ/mol): methane −890, ethane −1560, propane −2220, butane −2878, octane −5470. Which releases the most heat <b>per gram</b>?",o:["Methane","Ethane","Propane","Butane","Octane"],e:"Per gram: methane 890/16 = 55.6, ethane 1560/30 = 52.0, propane 2220/44 = 50.5, butane 2878/58 = 49.6, octane 5470/114 = 48.0 kJ/g."},
+{q:"Which statements about reaction heat are correct? (Choose two)",o:["Vaporizing water is endothermic","ΔH > 0 means exothermic","The heat of formation of {O2}(g) is 0","The reverse reaction has the same ΔH","Heats of combustion are positive"],e:"ΔH > 0 is endothermic; the reverse reaction has the same size of ΔH with the opposite sign; combustion releases heat, so heats of combustion are negative."},
+{q:"{TiCl4} reacts with water to give {TiO2} and HCl. Balanced with the simplest whole numbers, what is the coefficient of {H2O}?",o:["1","2","3","4","6"],e:"{TiCl4} + 2{H2O} → {TiO2} + 4HCl: Ti 1 = 1, Cl 4 = 4, O 2 = 2, H 4 = 4."},
+{q:"Which resulting solution turns blue litmus paper red?",o:["Sodium dropped into water","Calcium oxide dissolved in water","{SO2} dissolved in rainwater","Baking soda dissolved in water","Ammonia dissolved in water"],e:"Blue litmus turns red in acid. {SO2} + {H2O} → {H2SO3}, which is acidic. The other four are basic."},
+{q:"At 25 °C, which solutions have pH below 7? (Choose two)",o:["{NH4Cl} solution","{CH3COONa} solution","10<sup>−8</sup> M HCl","{Na2CO3} solution","{NaCl} solution"],e:"{NH4Cl} is a strong-acid/weak-base salt and is acidic. A very dilute acid has a pH just below 7 (about 6.98), never above. {CH3COONa} and {Na2CO3} are basic; {NaCl} is neutral."},
+{q:"A solution stays colourless with phenolphthalein and turns yellow with methyl orange. Its pH is most likely:",o:["below 3.1","3.1–4.4","4.4–8","8–10","above 10"],e:"Colourless phenolphthalein → pH < 8; yellow methyl orange → pH > 4.4. So 4.4 < pH < 8: weakly acidic, neutral or very weakly basic."},
+{q:"At 25 °C, what is the pH of 0.010 M {Ba(OH)2}? (log 2 = 0.30)",o:["2.0","11.7","12.0","12.3","13.0"],e:"[{OH^-}] = 2 × 0.010 = 0.020 M; pOH = 2 − 0.30 = 1.70; pH = 14 − 1.70 = 12.3."},
+{q:"A little iron powder is added to a mixture of {AgNO3} and {Cu(NO3)2}. After filtering, dilute HCl added to the solid gives no bubbles. Which must be true?",o:["The solid contains Ag","The solid contains Cu","The solid contains Fe","No {Ag^+} is left in solution","No {Cu^2+} is left in solution"],e:"Activity Fe > Cu > Ag, so iron displaces {Ag^+} first and the solid must contain Ag. No bubbles with HCl means all the iron is used up. Since there was only a little iron, Cu may not have formed, and {Ag^+} and {Cu^2+} may remain."},
+{q:"In the photocatalytic reaction 2{CO2} + 4{H2O} → 2{CH3OH} + 3{O2}, how does carbon's oxidation number change?",o:["+4 → +2","+4 → −2, carbon is reduced","+4 → −2, carbon is oxidized","+2 → −2","No change"],e:"C is +4 in {CO2}; in {CH3OH}, x + 4(+1) + (−2) = 0 → x = −2. The oxidation number falls, so carbon is reduced; O rises from −2 to 0 and is oxidized."},
+{q:"Cyclohexanol is a six-carbon ring with one −OH on one carbon. What is its molecular formula?",o:["{C6H10O}","{C6H12O}","{C6H14O}","{C6H6O}","{C6H12O2}"],e:"Cyclohexane is {C6H12}; replacing one H with −OH gives {C6H11OH} = {C6H12O}. The ring gives one degree of unsaturation."},
+{q:"Which polymer–monomer pairs are correct? (Choose two)",o:["Starch — glucose","Protein — fatty acids","Fat — glycerol","Cellulose — glucose","DNA — amino acids"],e:"Proteins are made from amino acids and DNA from nucleotides. Fats are esters of glycerol and fatty acids, not polymers."},
+{q:"In hard water containing {Ca^2+} and {Mg^2+}, which cleans much less well?",o:["Sodium dodecylbenzenesulfonate","Soap (sodium stearate)","Ethanol","Hexane","Neither cleaner is affected"],e:"Soap's fatty-acid ions form insoluble precipitates (scum) with {Ca^2+} and {Mg^2+}. The calcium and magnesium salts of synthetic sulfonate detergents are soluble, so hard water doesn't affect them."},
+{q:"Which test is correctly matched?",o:["CO — limewater","Starch — KI solution","Protein — turns yellow with conc. nitric acid","{Na^+} and {K^+} — add {BaCl2}","{H2SO4} and {AgNO3} — add {BaCl2}"],e:"Limewater tests for {CO2}; starch needs iodine {I2}; {Na^+} and {K^+} are told apart by flame colour; {BaCl2} gives a white precipitate with both {H2SO4} and {AgNO3}, so it can't tell them apart."},
+{q:"Which is a condensation polymer?",o:["Polyethylene","Polypropylene","PVC","Nylon-66","Polystyrene"],e:"Nylon-66 forms from adipic acid and hexamethylenediamine, losing water. The other four are addition polymers of monomers with C=C bonds."},
+{q:"Which statements about energy are correct? (Choose two)",o:["Brazil's sugarcane ethanol is a fossil fuel","95 unleaded petrol contains 95% isooctane","Nuclear reactions obey mass–energy conservation","Natural gas is mainly methane","The positive electrode of a hydrogen–oxygen fuel cell uses hydrogen"],e:"Sugarcane ethanol is a biofuel; '95' means its anti-knock rating equals a 95% isooctane standard; in a fuel cell {O2} is reduced at the positive electrode and {H2} reacts at the negative one."},
+{q:"Methane's heat of combustion is −890 kJ/mol and propane's −2220 kJ/mol. To produce the same 2220 kJ, which emits less {CO2}?",o:["Methane","Propane","The same","Can't tell","Methane gives no {CO2}"],e:"Methane needs 2220 ÷ 890 = 2.49 mol, giving 2.49 mol {CO2}; 1 mol propane gives 3 mol {CO2}. Methane emits less."},
+{q:"Why is the COD of ordinary wastewater higher than its BOD?",o:["Chemical oxidants can oxidize some substances microbes can't break down","Microbes produce oxygen","COD is measured at a lower temperature","BOD only measures inorganic matter","They use different units"],e:"BOD only counts organic matter that microbes can break down; strong oxidants (such as dichromate) oxidize more substances, so COD is larger."},
+{q:"Burning chlorine-containing old furniture and plywood as fuel is most likely to release which highly toxic pollutant?",o:["Dioxins","Ozone","Hydrogen","Nitrogen","Water vapour"],e:"Chlorine-containing organic material burned at low temperature or incompletely produces dioxins."},
+{q:"In the Ostwald process, if all the intermediate NO is recycled, how many mol of {HNO3} can 1 mol of {NH3} give in theory?",o:["1/3","2/3","1","2","3"],e:"Overall {NH3} + 2{O2} → {HNO3} + {H2O}; N atoms are conserved, so 1 mol ammonia gives 1 mol nitric acid."},
+{q:"Which statement about ideal gases is <b>false</b>?",o:["Gas molecules take up no volume","There are no forces between gas molecules","Gas molecules collide perfectly elastically","Real gases behave most ideally at high temperature and low pressure","At the same temperature, all ideal gases have the same average speed"],e:"At the same temperature different gases have the same <b>average kinetic energy</b> (E<sub>k</sub> = 3/2 kT), but the rms speed v = √(3RT/M) is inversely proportional to the square root of molar mass, so different gases move at different speeds. At high temperature and low pressure molecules are far apart with weak attractions, closest to ideal."},
+{q:"At the same temperature and pressure, gas X diffuses 1/2 as fast as oxygen. What is the molar mass of X? (O = 16)",o:["16","32","64","128","256"],e:"Graham's law: r<sub>X</sub> / r<sub>O₂</sub> = √(M<sub>O₂</sub> / M<sub>X</sub>). 1/2 = √(32 / M<sub>X</sub>); squaring, 1/4 = 32 / M<sub>X</sub>, so M<sub>X</sub> = <b>128</b>."},
+{q:"Given C(s) + {O2}(g) → {CO2}(g) ΔH = −393.5 kJ and CO(g) + ½{O2}(g) → {CO2}(g) ΔH = −283.0 kJ, find ΔH for C(s) + ½{O2}(g) → CO(g).",o:["−676.5 kJ","−110.5 kJ","+110.5 kJ","+676.5 kJ","−221.0 kJ"],e:"Hess's law: equation 1 minus equation 2 (write 2 in reverse and change its sign) gives the target. ΔH = (−393.5) − (−283.0) = <b>−110.5 kJ</b>, which is also CO's heat of formation."},
+{q:"A reaction has ΔH > 0 and ΔS > 0. Under what conditions is it spontaneous?",o:["At any temperature","At no temperature","At low temperature","At high temperature","Can't tell"],e:"Gibbs free energy ΔG = ΔH − TΔS; spontaneous when ΔG < 0. With ΔH and ΔS both positive, only a high enough T makes TΔS > ΔH and ΔG < 0, so it is <b>spontaneous at high temperature</b>. Example: ice melting above 0 °C (endothermic, more disorder). ΔG isn't taught in high school and isn't on the GSAT or AST — treat it as a preview of university."},
+{q:"Haber process: {N2}(g) + 3{H2}(g) ⇌ 2{NH3}(g) ΔH = −92 kJ. Which change <b>increases</b> the yield of ammonia?",o:["Raise the temperature","Enlarge the container","Add iron powder as a catalyst","Remove some of the ammonia formed","Add helium at constant volume"],e:"Le Chatelier: removing product shifts the equilibrium right to replace it, raising the yield. (A) The forward reaction is exothermic, so heating shifts it left; (B) a larger volume lowers the pressure and shifts toward more gas moles (left); (C) a catalyst only reaches equilibrium faster; (E) inert gas at constant volume doesn't change partial pressures, so nothing shifts."},
+{q:"Which pair, mixed in equal volumes, makes the most effective buffer?",o:["0.1 M HCl and 0.1 M NaCl","0.1 M NaOH and 0.1 M {CH3COONa}","0.2 M {CH3COOH} and 0.1 M NaOH","0.1 M HCl and 0.1 M NaOH","0.1 M {HNO3} and 0.1 M {KNO3}"],e:"A buffer is a weak acid + its conjugate base (or a weak base + its conjugate acid). In (C) the acetic acid is in excess; NaOH neutralizes half of it, leaving 0.05 M {CH3COOH} and 0.05 M {CH3COO^-}, so a little added acid or base barely changes the pH. The others are strong acids or bases, or fully neutralized."},
+{q:"About secondary pollutants (such as the sulfates, nitrates and ammonium salts in PM2.5) and acid rain, which statement is <b>false</b>?",o:["{SO2} from coal power plants is oxidized to sulfuric acid, which reacts with ammonia to form ammonium sulfate particles","In hot engines, {N2} and {O2} from the air react to form {NOx}","Clean rain is weakly acidic (pH about 5.6) from dissolved {CO2}; Taiwan's environmental agency defines acid rain as pH < 5.0","Ozone and PAN in photochemical smog are primary pollutants","Catalytic converters turn CO and {NOx} into {CO2} and {N2}"],e:"Ozone and PAN (peroxyacetyl nitrate) form when {NOx} and volatile organic compounds (VOCs) react under UV light, so they are <b>secondary pollutants</b>. (A) {SO2} → {SO3} → {H2SO4}, then neutralized by {NH3} to {(NH4)2SO4}. (C) Some textbooks use pH < 5.6 for acid rain; follow the question's wording in a test."},
+{q:"Given ① {CH4}(g) + 2{O2}(g) → {CO2}(g) + 2{H2O}(g) ΔH₁ = −802 kJ; ② 2{H2}(g) + {O2}(g) → 2{H2O}(g) ΔH₂ = −484 kJ; ③ CO(g) + ½{O2}(g) → {CO2}(g) ΔH₃ = −283 kJ. Find ΔH for steam reforming {CH4}(g) + {H2O}(g) → CO(g) + 3{H2}(g).",o:["−206 kJ","+206 kJ","−35 kJ","+35 kJ","+690 kJ"],e:"Target = ① − (3/2)×② − ③.<br>ΔH = (−802) − (3/2)(−484) − (−283) = −802 + 726 + 283 = <b>+207 kJ</b>.<br>The data give +207; the closest choice is +206 kJ, so the answer is (B). The 1 kJ gap comes from the rounded data; the literature value is about +206 kJ. Atom check: C 1 = 1, H 4 + 2 = 6, O 1 = 1 ✓. It is endothermic, which is why industry runs it hot."},
+{q:"You need 500 mL of 0.20 M NaOH (NaOH = 40.0) and have concentrated NaOH that is 40.0% by mass with density 1.40 g/cm³. How many mL of it do you measure out to dilute?",o:["5.0","7.1","10.0","14.3","28.6"],e:"NaOH needed: 0.20 × 0.500 = 0.10 mol = 4.0 g.<br>V × 1.40 × 0.400 = 4.0 → V = 4.0 ÷ 0.56 ≈ <b>7.1 mL</b>.<br>Or: concentrated M = 1000 × 1.40 × 0.400 ÷ 40.0 = 14.0 M; M₁V₁ = M₂V₂ → 14.0 × V = 0.20 × 500 → V ≈ 7.1 mL."},
+{q:"About salicylic acid and acetylsalicylic acid (aspirin), which are correct? (Choose two)",o:["Salicylic acid has both a carboxyl group (−COOH) and a phenolic −OH","Acetylsalicylic acid is made by esterifying salicylic acid with ethanol and conc. sulfuric acid","{FeCl3} solution can test aspirin for leftover salicylic acid","Both are aromatic hydrocarbons","Complete hydrolysis of acetylsalicylic acid gives only salicylic acid"],e:"(B) You need <b>acetic anhydride</b> (or acetyl chloride) reacting with salicylic acid's phenolic −OH; salicylic acid + ethanol gives ethyl salicylate. (C) A phenolic −OH turns purple with {FeCl3}; aspirin's −OH is esterified and gives no colour (this test is elective content). (D) Hydrocarbons contain only C and H; both contain O, so they are hydrocarbon derivatives. (E) Hydrolysis gives salicylic acid and acetic acid."}];
+EN.w=[
+{t:"Solubility and recrystallization",q:"{KNO3} dissolves 169 g per 100 g water at 80 °C and 32 g per 100 g water at 20 °C. 538 g of saturated {KNO3} solution at 80 °C is cooled to 20 °C. How many grams of {KNO3} crystallize?",h:"First find the water in 538 g of saturated solution: every 269 g contains 100 g of water.",s:"Saturated at 80 °C: 100 g water + 169 g {KNO3} = 269 g.<br>538 ÷ 269 = 2 → 200 g water and 338 g {KNO3}.<br>At 20 °C, 200 g water dissolves 32 × 2 = 64 g.<br>Crystallized = 338 − 64 = <b>274 g</b>."},
+{t:"Total heat from a heating curve",q:"How many kJ does it take to turn 36 g of ice at −10 °C into steam at 110 °C?<br>(Specific heat: ice 2.1, water 4.18, steam 2.0 J/(g·°C); molar heat of fusion 6.0 kJ/mol; molar heat of vaporization 40.7 kJ/mol)",h:"Five stages: warm the ice → melt → warm the water → boil → warm the steam. 36 g of water = 2 mol.",s:"① Ice −10 → 0 °C: 36 × 2.1 × 10 = 756 J = 0.76 kJ<br>② Melting: 2 × 6.0 = 12.0 kJ<br>③ Water 0 → 100 °C: 36 × 4.18 × 100 = 15048 J = 15.05 kJ<br>④ Boiling: 2 × 40.7 = 81.4 kJ<br>⑤ Steam 100 → 110 °C: 36 × 2.0 × 10 = 720 J = 0.72 kJ<br>Total ≈ <b>109.9 kJ</b>. Boiling alone is about 74%, which is why the boiling plateau is the longest."},
+{t:"Nuclear equations and counting decays",q:"(a) Complete the fission equation: <sup>235</sup><sub>92</sub>U + <sup>1</sup><sub>0</sub>n → <sup>141</sup><sub>56</sub>Ba + <sup>92</sup><sub>36</sub>Kr + ?<br>(b) Uranium-238 (Z = 92) decays through a series of α and β decays to lead-206 (Z = 82). How many α and how many β decays?",h:"Mass number and atomic number are both conserved. β decay doesn't change the mass number, so count α decays from the mass number first.",s:"(a) Mass: 235 + 1 = 141 + 92 + x → x = 3; atomic number: 92 = 56 + 36, already balanced. Answer: <b>3 <sup>1</sup><sub>0</sub>n</b>.<br>(b) Mass number drops by 238 − 206 = 32; each α removes 4 → <b>8 α</b>.<br>8 α lower Z by 16: 92 − 16 = 76; reaching 82 needs +6, and each β adds 1 → <b>6 β</b>."},
+{t:"Deducing elements on the periodic table (written set)",q:"A, B, C and D have atomic numbers 1–20. A is the most non-metallic element; B's +1 ion has the same arrangement as neon; C is in period 3 and its highest oxide gives the strongest acid; D has 2 electrons in its M shell.<br>(a) Give the symbols of A–D. (b) Rank them by atomic radius, largest first. (c) Give the formula of the compound of B and C and its type of bonding. (d) If element 120 is discovered, which period and group would it be in?",h:"B⁺ is 2, 8, so B is 2, 8, 1. D is 2, 8, 2.",s:"(a) A = <b>F</b>, B = <b>Na</b>, C = <b>Cl</b> ({HClO4}), D = <b>Mg</b>.<br>(b) Na, Mg and Cl are in period 3, larger to the left; F is in period 2 and smallest: <b>Na > Mg > Cl > F</b>.<br>(c) <b>NaCl</b>, metal + non-metal: <b>ionic bonding</b>.<br>(d) Period 7 ends at 118, so 119 and 120 are in period 8; 120 is in <b>period 8, group 2 (IIA)</b>, the same group as Ca."},
+{t:"Drawing Lewis structures",q:"Draw Lewis structures and give the total number of lone pairs for: (a) {H2O} (b) {NH3} (c) {CO2} (d) CO (e) methanol {CH3OH}",h:"Count the total valence electrons, connect the skeleton with single bonds, then complete octets with the rest; if you run short, make double or triple bonds.",s:"(a) H−O−H, 2 pairs on O → <b>2 pairs</b> (8 valence electrons)<br>(b) N bonded to 3 H, 1 pair on N → <b>1 pair</b> (8)<br>(c) O=C=O, 2 pairs on each O → <b>4 pairs</b> (16)<br>(d) C≡O, one pair each on C and O → <b>2 pairs</b> (10)<br>(e) C bonded to 3 H and O; O bonded to H; 2 pairs on O → <b>2 pairs</b> (14)<br>Check: every C, N and O has 8 electrons around it; H has 2."},
+{t:"Explaining with intermolecular forces",q:"(a) Ethanol ({C2H5OH}) and dimethyl ether ({CH3OCH3}) both have molar mass 46. Why does ethanol boil at 78 °C but dimethyl ether at −24 °C?<br>(b) Why doesn't solid {NaCl} conduct electricity while its solution does?",h:"(a) Check whether an H is attached to O. (b) Conduction needs charged particles that can move.",s:"(a) Ethanol has −OH: H on the very electronegative O lets molecules form <b>hydrogen bonds</b>. In dimethyl ether every H is on C, so there are none. Breaking hydrogen bonds takes more energy, so ethanol boils much higher.<br>(b) {NaCl} is ionic. In the solid, {Na^+} and {Cl^-} are locked in the lattice; dissolved in water they separate into mobile ions, so the solution conducts."},
+{t:"Molecular formula from combustion analysis",q:"1.50 g of a compound containing only C, H and O is burned. The magnesium perchlorate tube gains 0.90 g and the {NaOH} tube gains 2.20 g.<br>(a) Find the empirical formula. (b) If the molar mass is 60, find the molecular formula. (c) What goes wrong if the two tubes are swapped?",h:"Magnesium perchlorate absorbs water, {NaOH} absorbs {CO2}. Get O by subtraction.",s:"(a) H = 0.90 × 2/18 = 0.10 g; C = 2.20 × 12/44 = 0.60 g; O = 1.50 − 0.60 − 0.10 = 0.80 g.<br>C : H : O = 0.60/12 : 0.10/1 : 0.80/16 = 0.05 : 0.10 : 0.05 = 1 : 2 : 1 → empirical formula <b>{CH2O}</b> (30).<br>(b) 60 ÷ 30 = 2 → <b>{C2H4O2}</b> (e.g. acetic acid).<br>(c) {NaOH} would absorb both water and {CO2}, the perchlorate tube would gain almost nothing, and you couldn't separate the masses — both C and H would be wrong."},
+{t:"Concentration with a hydrate",q:"25.0 g of {CuSO4·5H2O} is dissolved to make 250 mL of solution with density 1.04 g/mL. (Cu = 63.5, S = 32, O = 16, H = 1)<br>(a) Molarity (b) Mass percent of {CuSO4} (c) Concentration after diluting 10.0 mL to 100 mL",h:"Formula mass of {CuSO4·5H2O} = 159.5 + 90 = 249.5 ≈ 250.",s:"(a) n = 25.0 ÷ 249.5 ≈ 0.100 mol; M = 0.100 ÷ 0.250 = <b>0.400 M</b>.<br>(b) Solution mass = 250 × 1.04 = 260 g; {CuSO4} = 0.100 × 159.5 = 15.95 g; 15.95 ÷ 260 × 100% = <b>6.13%</b>.<br>(c) M₁V₁ = M₂V₂: 0.400 × 10.0 = M₂ × 100 → <b>0.0400 M</b>."},
+{t:"Percent yield and atom economy",q:"12.25 g of {KClO3} (122.5) is heated with {MnO2} as catalyst: 2{KClO3} → 2KCl + 3{O2}. 2.69 L of oxygen is collected at 0 °C, 1 atm.<br>(a) Theoretical volume of oxygen (b) Percent yield (c) Atom economy for making oxygen (KCl = 74.5)",h:"Percent yield uses the amount collected; atom economy uses only the equation.",s:"(a) {KClO3} = 12.25 ÷ 122.5 = 0.100 mol → {O2} = 0.100 × 3/2 = 0.150 mol → 0.150 × 22.4 = <b>3.36 L</b>.<br>(b) 2.69 ÷ 3.36 × 100% = <b>80.1%</b> (about 80%).<br>(c) Desired 3{O2} = 96; all products = 2 × 74.5 + 96 = 245; 96 ÷ 245 × 100% = <b>39.2%</b>."},
+{t:"Heat of combustion from heats of formation",q:"Heats of formation (kJ/mol): {C2H5OH}(l) −278, {CO2}(g) −394, {H2O}(l) −286.<br>(a) Write the thermochemical equation for burning ethanol and find ΔH. (b) The heat from burning 23 g of ethanol can warm how many kg of water from 25 °C to 75 °C? (water 4.18 J/(g·°C))",h:"ΔH = Σ products − Σ reactants; ΔHf of {O2} is 0.",s:"(a) {C2H5OH}(l) + 3{O2}(g) → 2{CO2}(g) + 3{H2O}(l)<br>ΔH = [2(−394) + 3(−286)] − (−278) = −1646 + 278 = <b>−1368 kJ</b>.<br>(b) 23 g = 0.50 mol, releasing 0.50 × 1368 = 684 kJ = 684000 J.<br>m = 684000 ÷ (4.18 × 50) ≈ 3273 g ≈ <b>3.27 kg</b>."},
+{t:"Patterns in alkane heats of combustion",q:"Molar heats of combustion (kJ/mol): methane −890, ethane −1560, butane −2878, pentane −3537.<br>(a) Give propane's formula and molar mass, and estimate its heat of combustion from the linear trend with carbon number. (b) How many grams of propane give 4440 kJ, and how many grams of {CO2} does that produce?",h:"Propane's carbon number is exactly between ethane and butane.",s:"(a) Alkanes are C<sub>n</sub>H<sub>2n+2</sub>, so propane is <b>{C3H8}</b>, molar mass 3 × 12 + 8 = <b>44</b>.<br>Average of ethane and butane: (1560 + 2878) ÷ 2 = 2219 → about <b>−2219 kJ/mol</b> (actual −2220). Each {CH2} adds about 660 kJ.<br>(b) 4440 ÷ 2220 = 2.0 mol → 2.0 × 44 = <b>88 g</b> propane.<br>{C3H8} + 5{O2} → 3{CO2} + 4{H2O}: {CO2} = 6.0 mol × 44 = <b>264 g</b>."},
+{t:"Acid–base titration",q:"20.0 mL of vinegar diluted 10 times is titrated with 0.100 M {NaOH}; 25.0 mL is needed to reach the equivalence point.<br>(a) Concentration of the diluted acetic acid (b) Concentration of the original vinegar, and grams of acetic acid per litre ({CH3COOH} = 60) (c) Is the solution at the equivalence point acidic, neutral or basic? Which indicator should you use?",h:"Acetic acid is monoprotic: mol acid = mol base.",s:"(a) 0.100 × 25.0 = M × 20.0 → M = <b>0.125 M</b>.<br>(b) Original vinegar 0.125 × 10 = <b>1.25 M</b>; per litre 1.25 × 60 = <b>75 g</b>.<br>(c) The equivalence point contains {CH3COONa}; acetate hydrolyses to give {OH^-}, so the solution is <b>weakly basic</b> — use <b>phenolphthalein</b>, which changes in the basic range."},
+{t:"Permanganate titration (redox)",q:"A solution of {FeSO4} is acidified with dilute sulfuric acid and titrated with 0.020 M {KMnO4}; 15.0 mL is needed. Reaction: {MnO4^-} + 5{Fe^2+} + 8{H^+} → {Mn^2+} + 5{Fe^3+} + 4{H2O}<br>(a) Name the oxidizing and reducing agents and give the change in Mn's oxidation number. (b) How many grams of {FeSO4} were in the solution? ({FeSO4} = 152) (c) How do you recognise the end point?",h:"{MnO4^-} : {Fe^2+} = 1 : 5.",s:"(a) Oxidizing agent <b>{MnO4^-}</b> (Mn: <b>+7 → +2</b>, reduced); reducing agent <b>{Fe^2+}</b> (+2 → +3, oxidized). This is a <b>redox reaction</b>.<br>(b) {MnO4^-} = 0.020 × 0.0150 = 3.0 × 10<sup>−4</sup> mol; {Fe^2+} = 5 × 3.0 × 10<sup>−4</sup> = 1.5 × 10<sup>−3</sup> mol; 1.5 × 10<sup>−3</sup> × 152 = <b>0.228 g</b>.<br>(c) {KMnO4} is purple and is reduced to nearly colourless {Mn^2+}. When the last drop leaves a <b>faint pink-purple that lasts 30 seconds</b>, you've reached the end point — no separate indicator is needed."},
+{t:"Percent yield of esterification",q:"6.0 g of acetic acid is heated with excess ethanol and a conc. sulfuric acid catalyst, giving 6.6 g of ethyl acetate.<br>(a) Write the equation. (b) Find the percent yield. (c) Find the atom economy. (d) Give two roles of the conc. sulfuric acid.",h:"Acetic acid 60, ethyl acetate 88, water 18.",s:"(a) {CH3COOH} + {C2H5OH} ⇌ {CH3COOC2H5} + {H2O}<br>(b) Acetic acid 6.0 ÷ 60 = 0.10 mol → theoretical 0.10 × 88 = 8.8 g; 6.6 ÷ 8.8 × 100% = <b>75%</b>.<br>(c) 88 ÷ (88 + 18) × 100% = <b>83.0%</b>.<br>(d) <b>Catalyst</b> (speeds up the reaction) and <b>absorbs water</b>, shifting the equilibrium toward the ester."},
+{t:"Soap and hard water",q:"(a) Explain how surfactants remove grease. (b) Why does soap clean poorly in hard water? Write the equation for stearate ({C17H35COO^-}) with {Ca^2+}. (c) Why are synthetic detergents unaffected?",h:"Draw a molecule with one water-loving end and one oil-loving end.",s:"(a) One end is a long carbon chain (<b>oil-loving, water-hating</b>), the other a charged carboxylate or sulfonate (<b>water-loving</b>). The oil-loving ends push into the grease with the water-loving ends outward, wrapping it into <b>micelles</b> that disperse in water and rinse away.<br>(b) {Ca^2+} and {Mg^2+} in hard water form insoluble precipitates with fatty-acid ions: 2{C17H35COO^-} + {Ca^2+} → {(C17H35COO)2Ca}↓, using up the soap.<br>(c) The calcium and magnesium salts of alkylbenzenesulfonates are soluble, so no precipitate forms."},
+{t:"Ostwald process for nitric acid",q:"(a) Write the three balanced steps of the Ostwald process. (b) What is the molarity of 63.0% nitric acid with specific gravity 1.40? (c) To make 5.0 L of this acid, how many litres of ammonia at 0 °C, 1 atm are needed at minimum? ({HNO3} = 63)",h:"With NO recycled, {NH3} : {HNO3} = 1 : 1 overall.",s:"(a) 4{NH3} + 5{O2} → 4NO + 6{H2O} (Pt catalyst)<br>2NO + {O2} → 2{NO2}<br>3{NO2} + {H2O} → 2{HNO3} + NO<br>(b) M = 1000 × 1.40 × 0.630 ÷ 63 = <b>14.0 M</b>.<br>(c) {HNO3} = 14.0 × 5.0 = 70 mol → {NH3} 70 mol × 22.4 = <b>1568 L</b> (about 1.57 × 10³ L)."},
+{t:"Biofuel calculation",q:"(a) Write the equation for hydrolysing cellulose {(C6H10O5)n} to glucose. (b) Write the equation for fermenting glucose to ethanol. (c) How many kg of ethanol can 1.62 kg of cellulose give in theory? (d) How many kJ does burning that ethanol release? (molar heat of combustion of ethanol −1367 kJ/mol)",h:"Each {C6H10O5} unit is 162; one glucose gives two ethanol.",s:"(a) {(C6H10O5)n} + n{H2O} → n{C6H12O6}<br>(b) {C6H12O6} → 2{C2H5OH} + 2{CO2}<br>(c) 1620 ÷ 162 = 10 mol glucose → 20 mol ethanol × 46 = 920 g = <b>0.92 kg</b>.<br>(d) 20 × 1367 = <b>27340 kJ</b> (about 2.73 × 10⁴ kJ)."},
+{t:"Aluminium–air battery (with marking scheme)",q:"Aluminium–air battery: the negative electrode is a pure aluminium plate, the positive electrode porous carbon that adsorbs {O2}, and the electrolyte KOH solution. On discharge aluminium is oxidized to [{Al(OH)4}]<sup>−</sup> and {O2} is reduced to {OH^-} at the positive electrode.<br>(1) Write the half-equation at the negative electrode (anode).<br>(2) If 5.4 g of aluminium is used up (Al = 27.0), how many moles of electrons flow through the external circuit?",h:"Al goes from 0 to +3, so each Al loses 3 electrons; balance atoms and charge with {OH^-}.",s:"(1) <b>Al(s) + 4{OH^-}(aq) → [{Al(OH)4}]<sup>−</sup>(aq) + 3e<sup>−</sup></b><br>Check: Al 1 = 1; O and H 4 = 4; charge −4 on the left, −1 + (−3) = −4 on the right ✓.<br>(2) Al = 5.4 ÷ 27.0 = 0.20 mol; Al : e⁻ = 1 : 3 → <b>0.60 mol</b> electrons.<br><b>Marking scheme</b>: (1) full marks only with correct formulas, coefficients and number of electrons, with electrons on the right (losing electrons = oxidation); (2) 0.60 mol, with the working 0.20 × 3 shown.<br>Note: the positive electrode is {O2} + 2{H2O} + 4e<sup>−</sup> → 4{OH^-}, the same as in an alkaline hydrogen–oxygen fuel cell."},
+{t:"Positron decay and half-life of fluorine-18 (with marking scheme)",q:"PET scans use glucose labelled with fluorine-18 (<sup>18</sup><sub>9</sub>F). <sup>18</sup><sub>9</sub>F has a half-life of about 110 minutes and decays by emitting a positron (<sup>0</sup><sub>+1</sub>e) and a neutrino (ν), becoming a stable oxygen isotope.<br>(1) Write the nuclear equation.<br>(2) A dose of 800 MBq is made at 8:00 a.m. How much activity is left at 1:30 p.m.?",h:"Mass number and atomic number are both conserved; first count the half-lives.",s:"(1) <b><sup>18</sup><sub>9</sub>F → <sup>18</sup><sub>8</sub>O + <sup>0</sup><sub>+1</sub>e + ν</b><br>Mass 18 = 18 + 0; atomic number 9 = 8 + 1 ✓. In positron decay a proton becomes a neutron, so Z drops by 1 (the opposite of β decay).<br>(2) 8:00 to 13:30 is 330 minutes; 330 ÷ 110 = 3 half-lives; 800 × (1/2)³ = <b>100 MBq</b>.<br><b>Marking scheme</b>: (1) full marks only if the product is <sup>18</sup><sub>8</sub>O with mass and atomic numbers correct; (2) 100 MBq, showing that 3 half-lives have passed."}];
+EN.p=[
+{t:"Prediction 1: atom economy and yield of aspirin",q:"Salicylic acid {C7H6O3} (138) reacts with acetic anhydride {C4H6O3} (102) to give aspirin {C9H8O4} (180) and acetic acid (60). 2.76 g of salicylic acid with excess anhydride gives 3.06 g of aspirin.<br>(a) Atom economy (b) Percent yield",h:"Atom economy uses only the equation; percent yield uses the actual amount.",s:"(a) 180 ÷ (180 + 60) × 100% = <b>75%</b>.<br>(b) Salicylic acid 2.76 ÷ 138 = 0.020 mol → theoretical 0.020 × 180 = 3.60 g; 3.06 ÷ 3.60 × 100% = <b>85%</b>."},
+{t:"Prediction 2: balance problem",q:"Each pan of a balance holds a beaker with the same amount of excess dilute HCl, and the balance is level. 2.4 g of magnesium goes in the left beaker. How many grams of aluminium must go in the right beaker so the balance is still level afterwards? (Mg = 24, Al = 27)",h:"Gain on each side = metal added − {H2} lost.",s:"Left: Mg 0.10 mol → {H2} 0.10 mol = 0.20 g; net gain 2.4 − 0.20 = 2.2 g.<br>Right: x g Al; 2Al + 6HCl → 2{AlCl3} + 3{H2}; {H2} = (x/27) × 3/2 mol, mass x/9 g.<br>Net gain x − x/9 = 8x/9 = 2.2 → x ≈ <b>2.48 g</b>."},
+{t:"Prediction 3: reaction heat from heats of combustion",q:"Molar heats of combustion (kJ/mol): ethene −1411, hydrogen −286, ethane −1560. Find ΔH for {C2H4}(g) + {H2}(g) → {C2H6}(g).",h:"With heats of combustion: ΔH = Σ reactants − Σ products.",s:"ΔH = [(−1411) + (−286)] − (−1560) = −1697 + 1560 = <b>−137 kJ</b> (exothermic)."},
+{t:"Prediction 4: pH of a mixture",q:"At 25 °C, 50.0 mL of 0.10 M HCl is mixed with 40.0 mL of 0.10 M {NaOH}. Find the pH. (log 1.11 ≈ 0.045)",h:"Find which is left over, then divide by the total volume.",s:"{H^+} = 0.10 × 0.0500 = 5.0 × 10<sup>−3</sup> mol; {OH^-} = 0.10 × 0.0400 = 4.0 × 10<sup>−3</sup> mol.<br>{H^+} left 1.0 × 10<sup>−3</sup> mol in 0.0900 L → [{H^+}] = 1.11 × 10<sup>−2</sup> M.<br>pH = 2 − 0.045 ≈ <b>1.95</b>."},
+{t:"Prediction 5: identify a substance by combustion analysis",q:"1.80 g of a white solid containing only C, H and O burns completely to 1.08 g {H2O} and 2.64 g {CO2}. Its molar mass is 180. Give the empirical and molecular formulas and suggest what it might be.",h:"Same steps as final Q11 (polylactic acid).",s:"H = 1.08 × 2/18 = 0.12 g; C = 2.64 × 12/44 = 0.72 g; O = 1.80 − 0.72 − 0.12 = 0.96 g.<br>C : H : O = 0.06 : 0.12 : 0.06 = 1 : 2 : 1 → empirical <b>{CH2O}</b>.<br>180 ÷ 30 = 6 → molecular <b>{C6H12O6}</b>, probably <b>glucose</b> (or fructose)."},
+{t:"Prediction 6: Rutherford's experiment and nuclear density",q:"(a) Give the two observations of the α-scattering experiment and what each shows. (b) A nucleus has radius about 7.0 × 10<sup>−13</sup> cm and mass number 201. Estimate its density in g/cm³. (one nucleon ≈ 1.66 × 10<sup>−24</sup> g, V = 4/3 πr³, π = 3.14)",h:"Nuclear mass ≈ mass number × 1.66 × 10⁻²⁴ g.",s:"(a) Most α particles pass straight through → <b>the atom is mostly empty</b>; a very few deflect sharply or bounce back → <b>positive charge and nearly all the mass are in a tiny nucleus</b>.<br>(b) Mass = 201 × 1.66 × 10<sup>−24</sup> = 3.34 × 10<sup>−22</sup> g.<br>Volume = 4/3 × 3.14 × (7.0 × 10<sup>−13</sup>)³ = 1.44 × 10<sup>−36</sup> cm³.<br>Density = 3.34 × 10<sup>−22</sup> ÷ 1.44 × 10<sup>−36</sup> ≈ <b>2.3 × 10<sup>14</sup> g/cm³</b>."}];
+EN.k=[
+["Flame test","Na","Yellow"],["Flame test","K","Lilac (through blue cobalt glass)"],["Flame test","Ca","Brick red"],["Flame test","Cu","Green"],["Flame test","Li","Crimson"],
+["Indicator","Phenolphthalein","pH 8–10: colourless → red"],["Indicator","Methyl orange","pH 3.1–4.4: red → yellow"],["Indicator","Methyl red","pH 4.2–6.3: red → yellow"],["Indicator","Bromothymol blue","pH 6.0–7.6: yellow → blue"],["Indicator","Litmus","pH 4.5–8.3: red → blue"],
+["Test","Starch","Deep blue with iodine {I2} (no change with KI)"],["Test","Protein","Yellow with conc. nitric acid (xanthoproteic test)"],["Test","{CO2}","Turns limewater milky"],["Test","{SO4^2-}","White {BaSO4} precipitate with {BaCl2}"],["Test","{Cl^-}","White AgCl precipitate with {AgNO3}"],
+["Functional group","−OH","Alcohol (ethanol {C2H5OH})"],["Functional group","−COOH","Carboxylic acid (acetic acid {CH3COOH})"],["Functional group","−COO−","Ester (ethyl acetate)"],["Functional group","−CO−","Ketone (acetone {CH3COCH3})"],["Functional group","−O−","Ether (diethyl ether, b.p. 34.6 °C, most volatile)"],["Functional group","−CONR₂","Amide (DEET, peptide bond)"],
+["Equation","Photosynthesis","6{CO2} + 6{H2O} → {C6H12O6} + 6{O2}"],["Equation","Fermenting glucose","{C6H12O6} → 2{C2H5OH} + 2{CO2}"],["Equation","Acetylene from calcium carbide","{CaC2} + 2{H2O} → {Ca(OH)2} + {C2H2}"],["Equation","Descaling with vinegar","{CaCO3} + 2{CH3COOH} → {Ca(CH3COO)2} + {CO2} + {H2O}"],["Equation","Zirconium + steam","Zr + 2{H2O} → {ZrO2} + 2{H2}"],["Equation","Ostwald process overall","{NH3} + 2{O2} → {HNO3} + {H2O}"],["Equation","Haber process","{N2} + 3{H2} ⇌ 2{NH3}"],["Equation","{KMnO4} titration of {Fe^2+}","{MnO4^-} + 5{Fe^2+} + 8{H^+} → {Mn^2+} + 5{Fe^3+} + 4{H2O}"],
+["Data","Molar volume","22.4 L at 0 °C, 1 atm; 24.5 L at 25 °C, 1 atm"],["Data","Avogadro constant","6.02 × 10²³ mol⁻¹"],["Data","Specific heat of water","4.18 J/(g·°C)"],["Data","Heat of combustion of methane","−890 kJ/mol (about 55.6 kJ per gram)"],["Data","Activity series","K > Na > Ca > Mg > Al > Zn > Fe > Ni > Sn > Pb > H > Cu > Hg > Ag > Pt > Au"]];
+EN.el=["Hydrogen","Helium","Lithium","Beryllium","Boron","Carbon","Nitrogen","Oxygen","Fluorine","Neon","Sodium","Magnesium","Aluminium","Silicon","Phosphorus","Sulfur","Chlorine","Argon","Potassium","Calcium"];
+EN.ion={"H⁺ / H⁻":"H⁺ / H⁻","不易形成離子":"rarely forms ions","多形成共價鍵":"mostly forms covalent bonds"};
+
+let lang=store.get('lang','zh');const T=(zh,en)=>lang==='en'?en:zh;
+const SHORT=['Matter','Atoms','Bonding','Stoichiometry','Energy','Acids & redox','Organic','Environment'];
+const srcL=s=>{if(lang!=='en')return s;if(s.startsWith('期末'))return'Final-exam style';if(s.startsWith('AI'))return'AI prediction';if(s==='學生題庫')return'Student bank';if(s.startsWith('學生題庫'))return'Student bank (mixed format)';const m=s.match(/^仿 (.+) 學測(.*)$/);if(m)return'Modeled on GSAT '+m[1].replace('、',', ')+m[2];return s};
+const extL=x=>T('延伸：'+x,'Extension: '+({'分科延伸':'Elective (AST)','超出高中範圍':'Beyond high school'}[x]||x));
+const isDark=()=>document.documentElement.dataset.theme==='dark';
+
+/* ---------- periodic table ---------- */
+const E=`1|H|氫|1.008|1|1|1|n|2.20|31|1312|H⁺ / H⁻
+2|He|氦|4.003|1|18|2|g||28|2372|不易形成離子
+3|Li|鋰|6.94|2|1|2,1|m|0.98|128|520|Li⁺
+4|Be|鈹|9.012|2|2|2,2|m|1.57|96|900|Be²⁺
+5|B|硼|10.81|2|13|2,3|s|2.04|84|801|多形成共價鍵
+6|C|碳|12.01|2|14|2,4|n|2.55|76|1086|多形成共價鍵
+7|N|氮|14.01|2|15|2,5|n|3.04|71|1402|N³⁻
+8|O|氧|16.00|2|16|2,6|n|3.44|66|1314|O²⁻
+9|F|氟|19.00|2|17|2,7|n|3.98|57|1681|F⁻
+10|Ne|氖|20.18|2|18|2,8|g||58|2081|不易形成離子
+11|Na|鈉|22.99|3|1|2,8,1|m|0.93|166|496|Na⁺
+12|Mg|鎂|24.31|3|2|2,8,2|m|1.31|141|738|Mg²⁺
+13|Al|鋁|26.98|3|13|2,8,3|m|1.61|121|578|Al³⁺
+14|Si|矽|28.09|3|14|2,8,4|s|1.90|111|787|多形成共價鍵
+15|P|磷|30.97|3|15|2,8,5|n|2.19|107|1012|P³⁻
+16|S|硫|32.07|3|16|2,8,6|n|2.58|105|1000|S²⁻
+17|Cl|氯|35.45|3|17|2,8,7|n|3.16|102|1251|Cl⁻
+18|Ar|氬|39.95|3|18|2,8,8|g||106|1521|不易形成離子
+19|K|鉀|39.10|4|1|2,8,8,1|m|0.82|203|419|K⁺
+20|Ca|鈣|40.08|4|2|2,8,8,2|m|1.00|176|590|Ca²⁺`.split('\n').map(l=>{const a=l.split('|');return{z:+a[0],s:a[1],zh:a[2],m:a[3],p:+a[4],g:+a[5],sh:a[6].split(',').map(Number),c:a[7],en:a[8]?+a[8]:null,r:+a[9],ie:+a[10],ion:a[11]}});
+const CAT={m:['金屬','Metal','var(--cm)'],n:['非金屬','Non-metal','var(--cn)'],s:['類金屬','Metalloid','var(--cs)'],g:['鈍氣','Noble gas','var(--cg)']};const catN=c=>T(CAT[c][0],CAT[c][1]);const elN=e=>T(e.zh,EN.el[e.z-1]);
+const MODE={r:[['原子半徑（共價半徑 pm）','Atomic radius (covalent, pm)'],'r'],ie:[['第一游離能（kJ/mol）','1st ionization energy (kJ/mol)'],'ie'],en:[['電負度（鮑林）','Electronegativity (Pauling)'],'en']};
+let mode='none',sel=store.get('el',11);
+const mix=(t)=>{const a=isDark()?[52,49,50]:[243,243,242],b=[0,162,154];return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')})`};
+const GC=[1,2,13,14,15,16,17,18];
+function ptRender(){const g=$('#pt');let h=['IA','IIA','IIIA','IVA','VA','VIA','VIIA','VIIIA'].map(x=>`<span class="gh">${x}</span>`).join('');for(let p=1;p<=4;p++)for(const c of GC){const e=E.find(x=>x.p===p&&x.g===c);if(!e){h+='<span class="gap"></span>';continue}
+ let bg=CAT[e.c][2],fg='';if(mode!=='none'){const k=MODE[mode][1],vals=E.map(x=>x[k]).filter(v=>v!=null),mn=Math.min(...vals),mx=Math.max(...vals);if(e[k]==null){bg='var(--cg)'}else{const t=(e[k]-mn)/(mx-mn);bg=mix(t);if(t>.6)fg='color:#fff'}}
+ h+=`<button class="el${e.z===sel?' sel':''}" data-z="${e.z}" style="background:${bg};${fg}" aria-label="${elN(e)} ${e.s}"><small style="${fg}">${e.z}</small><b>${e.s}</b><small style="${fg}">${lang==='en'?'':e.zh}</small></button>`}
+ g.innerHTML=h;
+ $('#legend').innerHTML=mode==='none'?Object.values(CAT).map(([n,ne,c])=>`<span><span style="display:inline-block;width:12px;height:12px;border-radius:4px;background:${c};border:1px solid var(--rule);vertical-align:-1px"></span> ${T(n,ne)}</span>`).join('')+T('<span>只列主族 IA～VIIIA；過渡元素（第 3～12 族）不在本範圍</span>','<span>Main groups IA–VIIIA only; transition elements (groups 3–12) are not covered</span>'):`<span>${T(...MODE[mode][0])}</span><span>${T('小','low')}</span><span class="ramp"></span><span>${T('大','high')}</span>`;
+ $$('#modes button').forEach(b=>b.classList.toggle('pri',b.dataset.m===mode));detail()}
+function bohr(e){const n=e.sh.length,W=230,c=W/2;let h=`<svg class="bohr" viewBox="0 0 ${W} ${W}" role="img" aria-label="${T(e.zh+'的電子排列 ',EN.el[e.z-1]+' electron arrangement ')}${e.sh.join(', ')}"><circle cx="${c}" cy="${c}" r="${18}" style="fill:var(--hi)"/><text x="${c}" y="${c+5}" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">+${e.z}</text>`;
+ e.sh.forEach((k,i)=>{const r=18+(i+1)*90/n;h+=`<circle cx="${c}" cy="${c}" r="${r}" fill="none" style="stroke:var(--rule)" stroke-width="1.5"/>`;for(let j=0;j<k;j++){const a=-Math.PI/2+j*2*Math.PI/k;const last=i===n-1;h+=`<circle cx="${(c+r*Math.cos(a)).toFixed(1)}" cy="${(c+r*Math.sin(a)).toFixed(1)}" r="6" fill="${last?'#00A29A':'#F8B62D'}"/>`}});return h+'</svg>'}
+function detail(){const e=E.find(x=>x.z===sel),grp=e.g>12?e.g-10:e.g,val=e.c==='g'?(e.z===2?2:8):(e.g>12?e.g-10:e.g);
+ const rom=['','IA','IIA','','','','','','','','','','','IIIA','IVA','VA','VIA','VIIA','VIIIA'][e.g];
+ $('#detail').innerHTML=`<div class="big"><b>${e.s}</b><span>${elN(e)}</span><span class="pill">${catN(e.c)}</span></div>${bohr(e)}<dl class="kv"><dt>${T('原子序 Z','Atomic number Z')}</dt><dd>${e.z}${T('（質子數＝電子數）',' (protons = electrons)')}</dd><dt>${T('原子量','Atomic mass')}</dt><dd>${e.m}</dd><dt>${T('電子排列','Electrons')}</dt><dd>${e.sh.join(T('、',', '))}${T('（K、L、M、N）',' (K, L, M, N)')}</dd><dt>${T('位置','Position')}</dt><dd>${T(`第 ${e.p} 週期、第 ${e.g} 族（${rom}）`,`Period ${e.p}, group ${e.g} (${rom})`)}</dd><dt>${T('價電子','Valence e⁻')}</dt><dd>${T(val+' 個（綠點）',val+' (teal dots)')}</dd><dt>${T('常見離子','Common ion')}</dt><dd>${lang==='en'?(EN.ion[e.ion]||e.ion):e.ion}</dd><dt>${T('原子半徑','Atomic radius')}</dt><dd>${e.r} pm</dd><dt>${T('第一游離能','1st ionization')}</dt><dd>${e.ie} kJ/mol</dd><dt>${T('電負度','Electronegativity')}</dt><dd>${e.en??T('—（鈍氣通常不列）','— (not usually given for noble gases)')}</dd></dl>`}
+$('#pt').addEventListener('click',ev=>{const b=ev.target.closest('.el');if(!b)return;const z=+b.dataset.z;if(pz){answer(z);return}sel=z;store.set('el',sel);ptRender()});
+$('#modes').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;mode=b.dataset.m;ptRender()});
+/* periodic quiz */
+let pz=null,pzc='';const pidle=()=>{$('#pq').textContent=T('按「出題」，再到週期表上點出答案。','Press New question, then tap the answer on the table.');$('#pnext').textContent=T('出題','New question')};
+const clue=(e,r)=>{if(r<.34)return T(`電子排列為 ${e.sh.join('、')} 的元素`,`the element with electron arrangement ${e.sh.join(', ')}`);if(r<.67&&e.c!=='g')return T(`第 ${e.p} 週期、價電子 ${e.g>12?e.g-10:e.g} 個的元素`,`the period ${e.p} element with ${e.g>12?e.g-10:e.g} valence electrons`);return T(`位於第 ${e.p} 週期、第 ${e.g} 族的元素`,`the element in period ${e.p}, group ${e.g}`)};let pr=0;const pshow=()=>{const e=E.find(x=>x.z===pz);$('#pq').textContent=T('點出：','Tap ')+clue(e,pr)};
+function pnew(){const pool=E.filter(e=>e.z>2);const e=pool[Math.floor(Math.random()*pool.length)];pz=e.z;pr=Math.random();pshow();$('#pf').textContent='';$('#pnext').textContent=T('換一題','Another one');$$('.el').forEach(x=>x.classList.remove('ok','bad'))}
+function answer(z){const b=$(`.el[data-z="${z}"]`);if(z===pz){b.classList.add('ok');const e=E.find(x=>x.z===z);$('#pf').textContent=T(`答對！${e.zh} ${e.s}，電子排列 ${e.sh.join('、')}。`,`Correct! ${EN.el[e.z-1]} ${e.s}, arrangement ${e.sh.join(', ')}.`);sel=z;pz=null;setTimeout(()=>{ptRender()},900)}else{b.classList.add('bad');$('#pf').textContent=T('再想想：先用週期數決定是第幾列，再用價電子數決定族。','Try again: the period gives the row, the valence electrons give the group.')}}
+$('#pnext').onclick=pnew;
+
+/* ---------- chapters ---------- */
+const CH=[
+{n:1,t:'物質的組成與性質',why:'圖表判讀大宗：溶解度曲線、加熱曲線、相圖幾乎每次都考。',
+ k:['<b>純物質</b>（元素、化合物）有固定熔沸點；<b>混合物</b>（溶液、合金、空氣）沒有固定組成。',
+ '<b>物理變化</b>只改變狀態或形狀，<b>化學變化</b>產生新物質。期末考第 3 題：碘化銀人工降雨、活性碳除臭、酒精散熱是物理性質；食醋除水垢（{CaCO3} 與醋酸反應）、明礬淨水（{Al^3+} 水解成 {Al(OH)3} 膠體）是化學性質。',
+ '<b>分離方法</b>：過濾（固液）、蒸餾／分餾（沸點差）、萃取（溶質在萃取劑中溶解度大，且萃取劑與原溶劑不互溶）、再結晶（溶解度隨溫度變化大的物質，例如 {KNO3}）、層析（Rf 值＝物質移動距離 ÷ 溶劑移動距離）、昇華（碘、萘）。',
+ '<b>萃取的上下層</b>由密度決定：正己烷（0.655）在水的上層，二氯甲烷（1.33）、氯仿（1.50）在下層；乙醇、丙酮與水互溶，不能拿來萃取水溶液。',
+ '<b>溶解度曲線</b>：斜率為正表示溶解吸熱，斜率為負表示溶解放熱（{Na2SO4} 在 32.4 °C 以上）。降溫析出量＝兩溫度溶解度的差（以同質量的水計算）。<b>氣體</b>溶解度隨溫度升高而下降、隨壓力增加而上升。',
+ '<b>三相圖</b>：三相點三相共存；水的固液線斜率為負（加壓會使冰熔化）。',
+ '<b>【延伸・選修化學】氣體</b>：理想氣體假設（分子不佔體積、無作用力、完全彈性碰撞），高溫低壓最接近理想氣體。同溫下各氣體平均動能相同，但速率與 √M 成反比；格雷姆擴散定律 r₁/r₂ = √(M₂/M₁)。',
+ '<b>加熱曲線</b>：斜坡升溫 Q = m·s·ΔT；平台是相變，Q = n·ΔH，溫度不變。通常汽化熱遠大於熔化熱，所以沸騰平台比熔化平台長。'],
+ f:['Q = m·s·ΔT','相變 Q = n·ΔH','析出量 = (S高溫 − S低溫) × 水重/100','Rf = 物質距離 ÷ 溶劑距離'],
+ trap:['加熱平台的溫度不會變，但物質仍在吸熱。','「斜率為負」代表溶解放熱，所以在該溫度範圍內溶解會使水溫<b>升高</b>（期末考第 13 題的陷阱）。','飽和溶液的質量包含水和溶質，先換算出水重再計算。'],
+ ex:['Q3 化學性質判斷','Q13、Q12 溶解度曲線','Q14 溶劑性質表與萃取','Q11 溶解度表','Q15、Q16 加熱曲線（3 題）','{CuSO4·5H2O} 加熱失水'],
+ gs:['114 Q30 再結晶與純化（{KNO3}、{NaCl}）','114 Q34 氣體溶解度與溫度（汽水打嗝）','114 Q29 萃取（異辛烷）','115 Q20 相圖＋熔化熱、汽化熱求加熱所需熱量','115 Q25 香蕉提鉀實驗用到哪些實驗技術']},
+{n:2,t:'原子結構與週期表',why:'期末考非選題組最愛：週期表元素推論、拉塞福散射實驗。',
+ k:['<b>原子模型演進</b>：道耳頓（實心球）→ 湯姆森（發現電子、葡萄乾布丁模型）→ 拉塞福（α 粒子散射：大多數直接穿透，表示原子大部分是空的；少數大角度偏折，表示正電荷和質量集中在很小的原子核）→ 波耳（電子在特定能階）→ 量子力學。',
+ '原子半徑約 10<sup>−10</sup> m，原子核約 10<sup>−15</sup> m（相差約 10<sup>5</sup> 倍），所以原子核密度極大（約 10<sup>14</sup> g/cm³）。',
+ '<b>質量數 A ＝ 質子數 Z ＋ 中子數 N</b>。同位素：質子數相同、中子數不同，化學性質幾乎相同。',
+ '<b>電子排列</b>（Z ≤ 20）：K 層 2、L 層 8、M 層 8、N 層。主族元素的價電子數＝族數（A 族），週期數＝電子層數。',
+ '<b>週期趨勢</b>：同週期由左到右，原子半徑變小、電負度與非金屬性增加、第一游離能大致增加；同族由上到下，原子半徑變大、金屬性增加。最高價氧化物的水溶液：左邊呈鹼性（{NaOH}），右邊呈酸性（{HClO4}）。',
+ '<b>等電子離子</b>（如 {O^2-}、{F^-}、{Na^+}、{Mg^2+}，都是 2、8）：核電荷越大，半徑越小。',
+ '<b>核反應</b>：反應前後質量數總和、原子序總和都守恆。α ＝ <sup>4</sup><sub>2</sub>He，β ＝ 電子（中子變成質子，原子序 +1）。核分裂（鈾-235）與核熔合（氫的同位素）都遵守<b>質能守恆</b> E = Δmc²，但不遵守單純的質量守恆。',
+ '<b>半衰期</b>：剩餘量 = 原量 × (1/2)<sup>t/T</sup>。碘-131 β 衰變成氙-131，半衰期約 8 天。',
+ '第 120 號元素：第 7 週期結束在 118 號，所以 119、120 在第 8 週期，120 號在第 2 族（IIA）。'],
+ f:['A = Z + N','電子數 = Z − 離子電荷','N = N₀(1/2)^(t/T)','α 衰變：A −4、Z −2','β 衰變：A 不變、Z +1'],
+ trap:['原子半徑順序：同週期越右越小，所以 F 比 O 小，Na 比 Mg 大。','第一游離能有例外：Be > B、N > O（教材補充）。','「非金屬性最強」是 F；「金屬性最強（前 20 號）」是 K。'],
+ ex:['Q7、Q8 主族五元素推論（C、O、F、Na、Mg）','Q15 X、Y、Z 三元素推論','拉塞福散射題組 17–19（含原子核密度計算）','週期表推論題組 17–22（含第 120 號元素）','Q14 碘-131 β 衰變','Q7(乙)(丙) 核反應守恆'],
+ gs:['115 Q23 週期表上五元素：游離、非金屬性、同位素、原子半徑、電子親和力','114 Q52 路易斯結構與價電子（•OH 的價電子數）','114 Q24 原子能階（偏物理）']},
+{n:3,t:'化學鍵與分子結構',why:'學測年年考路易斯結構和「相似相溶」，期末考用碘的顏色考溶劑極性。',
+ k:['<b>離子鍵</b>：金屬＋非金屬，形成離子晶體，熔點高；固態不導電，熔融或水溶液可導電（{NaCl}）。',
+ '<b>共價鍵</b>：非金屬之間共用電子對。分子物質（{H2O}、{CO2}）熔沸點低；網狀共價固體（鑽石、石墨、{SiO2}）熔點極高。',
+ '<b>金屬鍵</b>：金屬陽離子浸在自由電子（電子海）中，所以金屬可導電、導熱、有延展性。',
+ '<b>路易斯結構</b>（八隅體）：{H2O} 2 對孤對電子、{NH3} 1 對、{CH4} 0 對、{C2H4} 含 C=C 雙鍵、{CO2} 為 O=C=O（共 4 對孤對）、CO 為 C≡O 三鍵（C、O 各 1 對孤對）、甲醇 {CH3OH}（O 上 2 對孤對）。113 學測曾考 CO、甲醇、正丙醇。',
+ '<b>分子形狀與極性</b>：{CO2} 直線形、非極性；{H2O} 角形、極性；{NH3} 角錐形、極性；{CH4}、{CCl4} 正四面體、非極性。',
+ '<b>相似相溶</b>：極性溶劑溶極性或離子物質，非極性溶劑溶非極性物質。碘 {I2} 溶在正己烷、四氯化碳呈<b>紫色</b>，溶在丙酮、乙醇、乙醚、乙酸乙酯等含氧溶劑呈<b>褐色</b>（期末考第 10 題）。',
+ '<b>氫鍵</b>：H 接在 N、O、F 上才會形成。分子量相近時沸點：有氫鍵 > 極性 > 非極性，例如乙醇（78 °C）遠高於甲醚（−24 °C），{H2O} 高於 {H2S}。',
+ '碳數少的醇（甲醇、乙醇、正丙醇）可與水互溶；碳鏈越長，疏水性越強，溶解度越低。'],
+ f:['極性分子：鍵有極性且形狀不對稱','沸點：氫鍵 > 極性 > 非極性（分子量相近時）'],
+ trap:['{CO2} 的鍵有極性，但分子對稱，所以是非極性分子。','孤對電子要算全部原子：{CO2} 有 4 對，不是 0 對。','鈉金屬是金屬鍵（115 Q24 考粒子結構圖），不是離子鍵。'],
+ ex:['Q10 四種有機溶劑辨識（互溶、碘顏色、揮發性）','Q14 相對極性與溶解度','Q1(E) DEET 疏水性'],
+ gs:['115 Q24 鈉金屬的粒子結構圖','115 Q42 在尼古丁結構上畫出孤對電子','114 Q52 路易斯結構','113 畫出 CO、甲醇、正丙醇的結構']},
+{n:4,t:'化學式與化學計量',why:'期末考最重的一章（約四分之一），原子使用效率連考兩題，天平題也考兩題。',
+ k:['<b>莫耳</b>：1 mol ＝ 6.02×10<sup>23</sup> 個粒子。n ＝ 質量 ÷ 莫耳質量 ＝ 氣體體積 ÷ 莫耳體積（0 °C、1 atm 為 22.4 L；25 °C、1 atm 為 24.5 L）。',
+ '<b>實驗式與分子式</b>：由重量百分率求原子數比（各除以原子量、再化成最簡整數比），分子式＝實驗式 × n（n ＝ 分子量 ÷ 實驗式式量）。',
+ '<b>燃燒分析</b>：樣品燃燒後先通過<b>過氯酸鎂</b>（吸 {H2O}），再通過 <b>{NaOH}</b>（吸 {CO2}）。C 重 = {CO2} 重 × 12/44，H 重 = {H2O} 重 × 2/18，O 重 = 樣品重 − C − H。順序不能顛倒，因為 {NaOH} 也會吸水。',
+ '<b>係數比 ＝ 莫耳數比 ＝ 同溫同壓下的氣體體積比</b>。期末考第 8 題：由 Zr 與 {H2} 的莫耳數比 1：2 選出反應式。',
+ '<b>限量試劑</b>：每個反應物的莫耳數各除以係數，最小的就是限量試劑，產物量由它決定。產率 ＝ 實際產量 ÷ 理論產量 × 100%。',
+ '<b>原子使用效率</b>（綠色化學）＝ 目標產物的質量 ÷ 所有產物的總質量 × 100%（依反應式係數計算）。期末考：DEET 84%、碳化鈣製乙炔 26%。',
+ '<b>濃度</b>：重量百分率、ppm（溶質 ÷ 溶液 × 10<sup>6</sup>）、體積莫耳濃度 M ＝ 溶質 mol ÷ 溶液 L。重量百分率換算 M ＝ 1000 × 比重 × w% ÷ 分子量。稀釋時 M₁V₁ = M₂V₂。含結晶水時，要先扣掉水再算溶質（期末考第 19 題 {Na2C2O4·2H2O}）。',
+ '<b>天平題</b>：燒杯開口，產生的 {H2} 會跑掉。天平保持平衡＝兩邊跑掉的氣體質量相同（期末考第 4 題鎂與銅鋁合金、鋅銅合金題）。',
+ '<b>混合物題</b>：設未知數，用元素質量守恆列方程式（期末考第 12 題 FeS 與 {FeSO4}）。'],
+ f:['n = W/M = V/22.4 = 粒子數/(6.02×10²³)','M = 1000·d·w% ÷ 分子量','M₁V₁ = M₂V₂','產率 = 實際/理論 × 100%','原子使用效率 = 目標產物/全部產物 × 100%','C = CO₂×12/44，H = H₂O×2/18'],
+ trap:['原子使用效率看的是「反應式」，不是實驗的實際產量；產率才看實際產量。','計算含結晶水的晶體時，式量要加上結晶水，但溶質質量不含水。','溶液的密度（比重）乘體積得到的是<b>溶液</b>質量，不是溶劑質量。','銅不和稀鹽酸、稀硫酸反應，不會產生氫氣。'],
+ ex:['Q2 DEET 原子使用效率','Q18 碳化鈣製乙炔原子使用效率','Q4 天平題（鎂 vs 銅鋁合金）','Q15 鋅銅合金與電子天平讀數','Q8 由莫耳數比判斷反應式','Q11 燃燒分析判斷塑膠成分（聚乳酸）','Q12 FeS 與 {FeSO4} 混合物','Q19 草酸鈉濃度換算','Q16 丙烯與空氣混合','Q11 木糖醇分子式','題組 5–7 平衡、氣體產物、產率','奧士華法濃硝酸濃度與氨氣體積','三瓶硫酸濃度比較','濃硫酸稀釋'],
+ gs:['114 Q32 由重量百分率求瘦肉精分子式 {C18H23NO3}','114 Q36 含副反應的計量（甲醇莫耳數）','114 Q56(a) 由烷類通式寫出丙烷與分子量','115 Q44–46 硫化鋅量子點：產率、莫耳數、每顆質量','115 Q27 600 °C 分解：質量損失與係數']},
+{n:5,t:'化學反應與能量',why:'黑斯定律計算、燃燒熱比較是期末和學測共同的計算重點。',
+ k:['<b>平衡反應式</b>：先平衡只出現在一個反應物和一個產物中的元素，最後平衡 O 與 H；係數要化成<b>最簡整數</b>（學測手寫題會扣分）。',
+ '<b>放熱 ΔH < 0，吸熱 ΔH > 0</b>。熱化學反應式要標狀態 (s)(l)(g)(aq)；係數加倍，ΔH 加倍；反應倒過來寫，ΔH 變號。',
+ '<b>莫耳生成熱</b>：由最穩定狀態的元素生成 1 mol 化合物的熱量。元素最穩定狀態（{H2}(g)、{O2}(g)、C(石墨)）的生成熱 = 0。',
+ '<b>莫耳燃燒熱</b>：1 mol 物質完全燃燒（產物為 {CO2}(g)、{H2O}(l)）放出的熱量，數值為負。',
+ '<b>黑斯定律</b>：ΔH 只和起點、終點有關。ΔH = Σ 產物生成熱 − Σ 反應物生成熱，或把已知反應式加減組合（期末考第 5 題由乙烯推丙烯燃燒熱）。',
+ '<b>【延伸・選修化學】化學平衡</b>：勒沙特列原理：平衡會往「抵銷改變」的方向移動。放熱反應升溫則左移；加壓往氣體莫耳數少的一邊移；移除產物則右移；催化劑和定容加惰性氣體都不移動平衡。',
+ '<b>【延伸・大學】吉布斯自由能</b>：ΔG = ΔH − TΔS，ΔG < 0 自發。ΔH > 0、ΔS > 0 時高溫自發。',
+ '<b>烷類燃燒熱</b>：每多一個 {CH2}，莫耳燃燒熱約增加 650～660 kJ。以「每克」計算時，甲烷放熱最多（H 的比例最高）。',
+ '<b>常用數據</b>：甲烷 −890、乙烷 −1560、丙烷 −2220、正丁烷 −2878 kJ/mol；{CO2} 生成熱 −394、{H2O}(l) −286 kJ/mol。'],
+ f:['ΔH = ΣΔHf(產物) − ΣΔHf(反應物)','ΔH = ΣΔHc(反應物) − ΣΔHc(產物)','放熱量 = n × |ΔH|','Q = m·s·ΔT（熱量轉成升溫）'],
+ trap:['用燃燒熱算 ΔH 時是「反應物減產物」，和生成熱相反。','{H2O}(g) 與 {H2O}(l) 的生成熱不同，看清楚狀態。','「莫耳燃燒熱」一定是每 1 mol 燃料，係數不是 1 要先調整。'],
+ ex:['Q5 由生成熱與燃燒熱推丙烯燃燒熱（黑斯定律）','溫室氣體：產生相同熱量時哪種烷類排碳最少','火箭推進劑聯胺＋過氧化氫熱化學反應式','生質能源題組：乙醇燃燒熱','加熱曲線求莫耳熔化熱、汽化熱'],
+ gs:['114 Q55 烷類每克燃燒熱比較','114 Q56(b) 用碳數線性推估丙烷燃燒熱（約 2217 kJ/mol）','114 Q54 寫出 {TiCl4} 與水反應的平衡式','114 Q31 中和反應放熱','115 Q22 白磷燃燒：由生成熱求 Q','115 Q20 相變熱計算']},
+{n:6,t:'水溶液：酸鹼與氧化還原',why:'指示劑判讀、鹽類酸鹼性、金屬活性順序是必考觀念題。',
+ k:['<b>強酸</b>：{HCl}、HBr、HI、{HNO3}、{H2SO4}、{HClO4}；<b>強鹼</b>：{NaOH}、KOH、{Ca(OH)2}、{Ba(OH)2}。醋酸、氨水是弱酸、弱鹼。',
+ '<b>pH ＝ −log[{H^+}]</b>。25 °C 時 Kw = 10<sup>−14</sup>，pH + pOH = 14。Kw 隨溫度升高而變大，所以 100 °C 時純水 pH < 7 但仍是中性；10 °C 純水 pH > 7（期末考第 20 題）。',
+ '<b>稀釋</b>：酸或鹼無限稀釋後 pH 只會接近 7，不會越過 7。',
+ '<b>指示劑</b>：酚酞 8～10（無色→紅）、甲基橙 3.1～4.4（紅→黃）、甲基紅 4.2～6.3（紅→黃）、溴瑞香草酚藍 6.0～7.6（黃→藍）、石蕊 4.5～8.3（紅→藍）。酚酞呈無色只代表 pH < 8，可能是酸性、中性或弱鹼性（期末考第 9 題）。',
+ '<b>中和</b>：當量點時 {H^+} 莫耳數 ＝ {OH^-} 莫耳數。鹽類水溶液：強酸弱鹼鹽（{NH4Cl}）酸性；弱酸強鹼鹽（{CH3COONa}、{NaHCO3}、{Na2CO3}）鹼性；強酸強鹼鹽（{NaCl}）中性。',
+ '<b>【延伸・選修化學】緩衝溶液</b>：弱酸＋其共軛鹼（如 {CH3COOH} ＋ {CH3COO^-}），可抵抗少量酸鹼使 pH 幾乎不變。過量弱酸加強鹼部分中和也能做出緩衝溶液。',
+ '<b>氧化還原</b>：失去電子、氧化數升高＝氧化；得到電子、氧化數降低＝還原。氧化劑本身被還原。',
+ '<b>金屬活性</b>：K > Na > Ca > Mg > Al > Zn > Fe > Ni > Sn > Pb > (H) > Cu > Hg > Ag > Pt > Au。活性大的金屬能置換活性小的金屬離子；鐵粉加入 {AgNO3} 與 {Cu(NO3)2} 混合液時，<b>先置換出 Ag</b>。',
+ '<b>電池</b>：負極（陽極）發生氧化，正極（陰極）發生還原。鹼性氫氧燃料電池：正極 {O2} + 2{H2O} + 4e⁻ → 4{OH^-}；負極 {H2} + 2{OH^-} → 2{H2O} + 2e⁻（期末考第 7 題 (戊) 的陷阱）。',
+ '<b>過錳酸鉀滴定</b>：{MnO4^-} + 5{Fe^2+} + 8{H^+} → {Mn^2+} + 5{Fe^3+} + 4{H2O}，終點為溶液出現淡紫紅色且不褪色。'],
+ f:['pH = −log[H⁺]','pH + pOH = 14（25 °C）','中和：n·M·V（酸）= n·M·V（鹼）','氧化數升高 = 氧化 = 失電子'],
+ trap:['學測手寫題要寫「氧化還原反應」，只寫「氧化反應」會被扣分。','{SO2}、{CO2} 溶於水呈酸性；{CaO}、鈉溶於水呈鹼性；小蘇打水溶液呈弱鹼性。','{Ca(OH)2} 一個分子有 2 個 {OH^-}，混合計算時別漏乘 2。'],
+ ex:['Q9 U 形管酚酞與中和','Q20 哪些溶液 pH < 7（溫度與 Kw、鹽類水解）','Q13 酸鹼生活應用（應選三項）','Q9 鐵粉加入硝酸銀與硝酸銅混合液','Q12 實驗二 {KMnO4} 滴定','Q7(戊) 燃料電池電極反應'],
+ gs:['115 Q19 哪個反應後的溶液使藍色石蕊試紙變紅','115 Q21 用指示劑顏色比較 [{H^+}]','114 Q29 酸的強弱（{HCl}、{H2SO4}、醋酸）','114 Q31 酯化 vs 中和、電解質','114 Q35 {Cu2O} 光催化 {CO2} 變甲醇（氧化還原）','114 Q52 水分解為吸熱的氧化還原反應']},
+{n:7,t:'有機化合物與生活化學',why:'情境題的主角：防蚊液、清潔劑、塑膠、蛋白質都用有機化學包裝。',
+ k:['<b>烴</b>：烷 C<sub>n</sub>H<sub>2n+2</sub>、烯 C<sub>n</sub>H<sub>2n</sub>、炔 C<sub>n</sub>H<sub>2n−2</sub>；苯 {C6H6}。',
+ '<b>官能基</b>：醇 −OH、醚 −O−、醛 −CHO、酮 −CO−、羧酸 −COOH、酯 −COO−、胺 −{NH2}、醯胺 −CON−。DEET 是醯胺類，接近中性，不能使酚酞變紅（期末考第 1 題）。',
+ '<b>骨架式（線形結構）</b>：每個轉角和端點都是一個 C，H 自己補滿 4 個鍵。學測連兩年考看結構寫分子式（114 啤酒苦味物質、115 苯亞甲基丙酮）。',
+ '<b>酯化</b>：羧酸 + 醇 ⇌ 酯 + 水（濃硫酸催化並吸水）；<b>皂化</b>：油脂 + {NaOH} → 肥皂（脂肪酸鈉）+ 甘油。',
+ '<b>界面活性劑</b>：一端親水、一端親油，把油污包成微胞帶走。肥皂在硬水中會和 {Ca^2+}、{Mg^2+} 生成沉澱而失效；合成清潔劑（十二烷基苯磺酸鈉）不受硬水影響（期末考辣椒紅素題組）。',
+ '<b>聚合物</b>：加成聚合（聚乙烯 PE、聚丙烯 PP、PVC、聚苯乙烯 PS）；縮合聚合（耐綸、PET 聚酯、聚乳酸 PLA、蛋白質）。天然聚合物：澱粉與纖維素（單體為葡萄糖）、蛋白質（胺基酸，以肽鍵連接）、DNA／RNA（核苷酸）。<b>油脂不是聚合物</b>。',
+ '分子量小於 5000 的胺基酸縮合物稱為多肽，大於則稱蛋白質。',
+ '<b>檢驗</b>：澱粉遇 {I2} 呈藍色（遇 KI 不變色）；蛋白質遇濃硝酸變黃（黃蛋白反應），燃燒有羽毛燒焦味；焰色：Na 黃、K 紫、Ca 磚紅、Cu 綠、Li 紅；{CO2} 使澄清石灰水變混濁。'],
+ f:['烷 CₙH₂ₙ₊₂、烯 CₙH₂ₙ、炔 CₙH₂ₙ₋₂','不飽和度 = (2C + 2 + N − H − X) ÷ 2'],
+ trap:['{BaCl2} 無法區分 {H2SO4} 和 {AgNO3}：兩者都生成白色沉澱。','檢驗 CO 不能用澄清石灰水，那是檢驗 {CO2}。','醯胺、酯不是鹼，不會讓酚酞變紅。'],
+ ex:['Q1 DEET 官能基與性質','Q6 檢驗與分離配對（共有幾組正確）','生活化學敘述（Q1、Q2 第 13 頁）','Q3 多肽與蛋白質','題組 4–8 辣椒紅素、肥皂、合成清潔劑與硬水','Q11 聚乳酸'],
+ gs:['114 Q28 啤酒苦味物質的結構與分子式','114 Q33 聚合物與單體','114 Q31 酯化反應','115 Q42–43 苯亞甲基丙酮、尼古丁的分子式與結構性質','115 Q26 香蕉提鉀實驗中的有機物敘述']},
+{n:8,t:'化學與能源、環境',why:'期末非選題組常用這章當情境：奧士華法、生質能源、水質 BOD／COD。',
+ k:['<b>化石燃料</b>：煤、石油（分餾）、天然氣（主要成分甲烷）、液化石油氣 LPG（丙烷與丁烷）。',
+ '<b>辛烷值</b>：九五無鉛汽油的意思是抗震爆能力相當於 95% 異辛烷與 5% 正庚烷的混合物，<b>不是</b>真的含 95% 異辛烷（期末考第 7 題 (丁)）。',
+ '<b>生質能源</b>：甘蔗、玉米製的酒精，是再生能源，不是化石燃料。纖維素水解成葡萄糖，葡萄糖發酵成乙醇：{C6H12O6} → 2{C2H5OH} + 2{CO2}。',
+ '<b>核能</b>：核分裂（核電廠）、核熔合（太陽）。福島事故中，鋯合金與高溫水蒸氣反應產生 {H2}：Zr + 2{H2O} → {ZrO2} + 2{H2}。',
+ '<b>綠色化學</b>：提高原子使用效率、減少廢棄物、使用可再生原料與觸媒（光觸媒 {TiO2}、{Cu2O}）。',
+ '<b>空氣汙染</b>：溫室氣體 {CO2}、{CH4}、{N2O}；酸雨來自 {SO2}、{NO2}；含氯物質（廢家具、夾板、PVC）不完全燃燒會產生戴奧辛（期末考第 14 題）。',
+ '<b>水質指標</b>：溶氧量 DO；BOD 是微生物在 20 °C、5 天內分解有機物所消耗的氧；COD 是用化學氧化劑測得的耗氧量。COD 通常大於 BOD，因為有些物質微生物無法分解，但能被化學氧化劑氧化。',
+ '<b>奧士華法</b>製硝酸：4{NH3} + 5{O2} → 4NO + 6{H2O}（Pt 觸媒）；2NO + {O2} → 2{NO2}；3{NO2} + {H2O} → 2{HNO3} + NO。NO 回收後，總反應為 {NH3} + 2{O2} → {HNO3} + {H2O}，1 mol 氨可得 1 mol 硝酸。',
+ '<b>哈柏法</b>製氨：{N2} + 3{H2} ⇌ 2{NH3}。'],
+ f:['BOD、COD 單位 ppm（mg O₂/L）','NH₃ : HNO₃ = 1 : 1（奧士華法總反應）'],
+ trap:['產生相同熱量時，甲烷排放的 {CO2} 比丙烷、丁烷少（H 比例高）。','核反應不遵守質量守恆，但遵守質能守恆。','BOD 高代表有機汙染嚴重、水中溶氧會被耗盡。'],
+ ex:['Q7 能源敘述（共有幾項正確）','Q8 福島核災鋯與水蒸氣','Q14 戴奧辛與空氣汙染','奧士華法題組 17–19','生質能源題組 17–19','水質需氧量題組 17–19','Q18 香蕉催熟劑（情境）'],
+ gs:['114 Q57 天然氣與液化石油氣燃燒比較','114 Q50–53 {TiO2} 光觸媒產氫（讀圖求產量比）','114 Q35 光催化把 {CO2} 轉成甲醇','111 Q55 吸附材料處理六價鉻（變因判斷）']}];
+const chx=i=>lang==='en'?{...CH[i],...EN.ch[i]}:CH[i];
+const sel1=id=>{const v=$(id).value||'all';$(id).innerHTML=`<option value="all">${T('全部章節','All chapters')}</option>`+CH.map((c,i)=>`<option value="${c.n}">CH${c.n} ${chx(i).t}</option>`).join('');$(id).value=v};
+const sels=()=>{sel1('#cf');sel1('#mf');sel1('#wf');const v=$('#ms').value||'all';$('#ms').innerHTML=[['all','全部來源','All sources'],['期末','期末考題型','Final-exam style'],['學測','仿學測考點','Modeled on GSAT'],['題庫','學生題庫','Student bank'],['AI','AI 預測','AI prediction']].map(([k,z,e])=>`<option value="${k}">${T(z,e)}</option>`).join('');$('#ms').value=v};
+sels();
+function crender(){const f=$('#cf').value;$('#chlist').innerHTML=CH.map((c,i)=>chx(i)).filter(c=>f==='all'||c.n==f).map(c=>`<div class="chbox"><span class="pill">CH${c.n}</span><h3>${c.t}</h3><p class="why">${c.why}</p><h4>${T('核心觀念','Core ideas')}</h4><ul>${c.k.map(x=>'<li>'+F(x)+'</li>').join('')}</ul><h4>${T('必背公式','Formulas')}</h4><div class="fs">${c.f.map(x=>'<span class="f">'+x+'</span>').join('')}</div><h4>${T('常錯陷阱','Common traps')}</h4><div class="warn"><ul style="margin:0">${c.trap.map(x=>'<li>'+F(x)+'</li>').join('')}</ul></div><div class="grid2"><div><h4>${T('期末考出現過','On the final')}</h4><ul>${c.ex.map(x=>'<li>'+F(x)+'</li>').join('')}</ul></div><div><h4>${T('學測考古（考點摘要）','Past GSAT topics')}</h4><ul>${c.gs.map(x=>'<li>'+F(x)+'</li>').join('')}</ul></div></div></div>`).join('')}
+$('#cf').onchange=crender;
+
+/* ---------- radar ---------- */
+const EXN=[9,12,3,18,5,5,12,6],GSN=[4,2,2,7,4,4,3,0];
+const bars=(arr,tot,unit,cls)=>arr.map((v,i)=>`<div class="barrow"><span>CH${i+1} ${T(CH[i].t.slice(0,7),SHORT[i])}</span><div class="bar ${cls}" style="width:${v/Math.max(...arr)*100}%"></div><span class="n" style="text-align:right">${unit==='%'?Math.round(v/tot*100)+'%':v+T(' 題',' Q')}</span></div>`).join('');
+function rrender(){$('#exbars').innerHTML=bars(EXN,70,'%','');
+$('#gsbars').innerHTML=bars(GSN,15,'題','o');
+$('#rtab').innerHTML=T('<tr><th>章</th><th class="n">期末題數</th><th>114、115 學測代表題</th><th>結論</th></tr>','<tr><th>Chapter</th><th class="n">Final Qs</th><th>Typical GSAT 114/115 questions</th><th>Takeaway</th></tr>')+CH.map((c0,i)=>{const c=chx(i);return`<tr><td>CH${c.n} ${c.t}</td><td class="n">${EXN[i]}</td><td>${F(c.gs.slice(0,2).join(T('；','; ')))}</td><td>${T(['圖表題要練','非選推論要練','觀念題、畫結構','最優先，算到熟','黑斯定律必考','觀念題必考','情境題常客','非選題組情境'][i],EN.concl[i])}</td></tr>`}).join('')}
+
+/* ---------- flashcards ---------- */
+const K=[
+['焰色','Na','黃色','sodium — yellow'],['焰色','K','紫色（透過藍色鈷玻璃）','potassium — lilac'],['焰色','Ca','磚紅色','calcium — brick red'],['焰色','Cu','綠色','copper — green'],['焰色','Li','紅色','lithium — crimson'],
+['指示劑','酚酞','pH 8～10：無色 → 紅色','phenolphthalein'],['指示劑','甲基橙','pH 3.1～4.4：紅色 → 黃色','methyl orange'],['指示劑','甲基紅','pH 4.2～6.3：紅色 → 黃色','methyl red'],['指示劑','溴瑞香草酚藍','pH 6.0～7.6：黃色 → 藍色','bromothymol blue'],['指示劑','石蕊','pH 4.5～8.3：紅色 → 藍色','litmus'],
+['檢驗','澱粉','遇碘分子 {I2} 呈深藍色（遇 KI 不變色）','starch–iodine test'],['檢驗','蛋白質','遇濃硝酸呈黃色（黃蛋白反應）','xanthoproteic test'],['檢驗','{CO2}','使澄清石灰水變混濁','limewater test'],['檢驗','{SO4^2-}','加 {BaCl2} 生成白色 {BaSO4} 沉澱','barium sulfate precipitate'],['檢驗','{Cl^-}','加 {AgNO3} 生成白色 AgCl 沉澱','silver chloride precipitate'],
+['官能基','−OH','醇（乙醇 {C2H5OH}）','alcohol / hydroxyl'],['官能基','−COOH','羧酸（醋酸 {CH3COOH}）','carboxylic acid'],['官能基','−COO−','酯（乙酸乙酯）','ester'],['官能基','−CO−','酮（丙酮 {CH3COCH3}）','ketone'],['官能基','−O−','醚（乙醚，沸點 34.6 °C，最易揮發）','ether'],['官能基','−CONR₂','醯胺（DEET、肽鍵）','amide'],
+['反應式','光合作用','6{CO2} + 6{H2O} → {C6H12O6} + 6{O2}','photosynthesis'],['反應式','葡萄糖發酵','{C6H12O6} → 2{C2H5OH} + 2{CO2}','fermentation'],['反應式','碳化鈣製乙炔','{CaC2} + 2{H2O} → {Ca(OH)2} + {C2H2}','acetylene from calcium carbide'],['反應式','食醋除水垢','{CaCO3} + 2{CH3COOH} → {Ca(CH3COO)2} + {CO2} + {H2O}','descaling with vinegar'],['反應式','鋯與水蒸氣','Zr + 2{H2O} → {ZrO2} + 2{H2}','zirconium–steam reaction'],['反應式','奧士華法總反應','{NH3} + 2{O2} → {HNO3} + {H2O}','Ostwald process'],['反應式','哈柏法','{N2} + 3{H2} ⇌ 2{NH3}','Haber process'],['反應式','{KMnO4} 滴定 {Fe^2+}','{MnO4^-} + 5{Fe^2+} + 8{H^+} → {Mn^2+} + 5{Fe^3+} + 4{H2O}','permanganate titration'],
+['數據','莫耳體積','0 °C、1 atm：22.4 L；25 °C、1 atm：24.5 L','molar volume of gas'],['數據','亞佛加厥數','6.02 × 10²³ mol⁻¹','Avogadro constant'],['數據','水的比熱','4.18 J/(g·°C)','specific heat of water'],['數據','甲烷燃燒熱','−890 kJ/mol（每克約 55.6 kJ）','enthalpy of combustion'],['數據','金屬活性','K > Na > Ca > Mg > Al > Zn > Fe > Ni > Sn > Pb > H > Cu > Hg > Ag > Pt > Au','activity series']];
+const KC=[...new Set(K.map(k=>k[0]))];
+const kopts=()=>{const v=$('#kf').value||'all';$('#kf').innerHTML=`<option value="all">${T('全部類別','All categories')}</option>`+KC.map((c,i)=>`<option value="${c}">${T(c,EN.k[K.findIndex(k=>k[0]===c)][0])}</option>`).join('');$('#kf').value=v};kopts();
+let ki=0,kflip=false;
+const kx=i=>lang==='en'?[EN.k[i][0],EN.k[i][1],EN.k[i][2],K[i][1]]:K[i];
+const kset=()=>{const f=$('#kf').value;return K.map((k,i)=>i).filter(i=>f==='all'||K[i][0]===f).map(kx)};
+function krender(){const L=kset();ki=(ki+L.length)%L.length;const k=L[ki];$('#kw').innerHTML=F(k[1]);$('#km').innerHTML=kflip?F(k[2]):`<span class="note">${T('點一下看答案','Tap to see the answer')}</span>`;$('#ken').innerHTML=kflip?F(k[3]):k[0];$('#kcount').textContent=`${ki+1} / ${L.length}`;
+ $('#ktab').innerHTML=T('<tr><th>類別</th><th>項目</th><th>內容</th><th>English</th></tr>','<tr><th>Category</th><th>Item</th><th>Content</th><th>中文</th></tr>')+L.map(k=>`<tr><td>${k[0]}</td><td><b>${F(k[1])}</b></td><td>${F(k[2])}</td><td class="note">${F(k[3])}</td></tr>`).join('')}
+$('#flash').onclick=()=>{kflip=!kflip;krender()};$('#flash').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();kflip=!kflip;krender()}};
+$('#knext').onclick=()=>{ki++;kflip=false;krender()};$('#kprev').onclick=()=>{ki--;kflip=false;krender()};$('#kf').onchange=()=>{ki=0;kflip=false;krender()};
+
+/* ---------- MCQ ---------- */
+const M=[
+{ch:1,src:'期末考題型',q:'下列畫線物質的用途，哪些涉及<b>化學性質</b>？①乾冰製造舞台煙霧 ②小蘇打使麵糰膨鬆 ③活性碳濾水 ④鐵粉暖暖包發熱 ⑤液態氮冷凍食品',o:['①③','②④','②③④','①⑤','②④⑤'],a:1,e:'②小蘇打受熱分解產生 {CO2}：2{NaHCO3} → {Na2CO3} + {H2O} + {CO2}；④鐵粉氧化放熱。①⑤是相變吸熱、③是物理吸附，都是物理性質。'},
+{ch:1,src:'仿 114 學測 Q30',q:'想從含少量 {NaCl} 的 {KNO3} 中得到較純的 {KNO3}，最適合的方法是？',o:['蒸餾','以水進行再結晶','以正己烷萃取','直接過濾','昇華'],a:1,e:'{KNO3} 溶解度隨溫度變化很大，{NaCl} 幾乎不變。熱水溶解後冷卻，析出的大多是 {KNO3}，{NaCl} 留在溶液中。'},
+{ch:1,src:'期末考題型',q:'下列溶劑（括號內為密度 g/cm³）中，哪一種可以從碘水中萃取出碘，並且分層後位於<b>上層</b>？',o:['乙醇（0.789）','丙酮（0.791）','二氯甲烷（1.326）','正己烷（0.655）','氯仿（1.498）'],a:3,e:'萃取劑必須和水不互溶，乙醇、丙酮與水互溶不能用。二氯甲烷、氯仿密度大於水，在下層；正己烷密度小於水，在上層，碘溶在其中呈紫色。'},
+{ch:1,src:'仿 114 學測 Q34',q:'打開汽水會冒泡，喝下後容易打嗝，最主要的原因是？',o:['{CO2} 的溶解度隨壓力降低、溫度升高而下降','{CO2} 與水反應放熱','{CO2} 的溶解度隨溫度升高而增加','胃酸和 {CO2} 反應產生氣體','糖分在胃中分解產生 {CO2}'],a:0,e:'開瓶時壓力下降，喝下後溫度升到體溫，{CO2} 溶解度都會下降，多出的氣體就逸出。'},
+{ch:1,src:'期末考題型',q:'某固體 0.50 mol 以每分鐘 12 kJ 的穩定熱源加熱，加熱曲線中沸騰的平台持續 3.5 分鐘。此物質的莫耳汽化熱約為多少 kJ/mol？',o:['8.4','42','84','168','420'],a:2,e:'平台吸收的熱全部用來汽化：12 × 3.5 = 42 kJ，42 ÷ 0.50 = 84 kJ/mol。'},
+{ch:2,src:'期末考題型',q:'某元素原子的 M 層電子數等於 K 層電子數，此元素為何？',o:['Be','Mg','Ca','Si','S'],a:1,e:'K 層 2 個，所以 M 層也是 2 個：電子排列 2、8、2，原子序 12，是鎂。'},
+{ch:2,src:'期末考題型',q:'{O^2-}、{F^-}、{Na^+}、{Mg^2+} 的離子半徑由大到小排列為何？',o:['{O^2-} > {F^-} > {Na^+} > {Mg^2+}','{Mg^2+} > {Na^+} > {F^-} > {O^2-}','{F^-} > {O^2-} > {Mg^2+} > {Na^+}','{Na^+} > {Mg^2+} > {O^2-} > {F^-}','四者半徑相同'],a:0,e:'四者都是 2、8 的等電子離子。核電荷 O(8) < F(9) < Na(11) < Mg(12)，核電荷越大，吸引電子越強，半徑越小。'},
+{ch:2,src:'仿 115 學測 Q23',q:'關於第三週期元素由 Na 到 Cl 的性質變化，哪些正確？（應選兩項）',o:['原子半徑逐漸增大','非金屬性逐漸增強','最高價氧化物的水溶液酸性逐漸增強','價電子數都相同','Na 的第一游離能最大'],a:[1,2],e:'同週期由左到右：半徑變小、非金屬性增強、氧化物由鹼性（{Na2O}）變酸性（{Cl2O7} → {HClO4}）。價電子數由 1 增加到 7；第一游離能 Na 最小。'},
+{ch:2,src:'期末考題型',q:'碘-131 的半衰期約 8 天，進行 β 衰變。下列何者正確？',o:['衰變後原子序減少 1','衰變後質量數減少 4','24 天後剩下原來的 1/3','24 天後剩下原來的 1/8','衰變產物是碲-131'],a:3,e:'24 ÷ 8 = 3 個半衰期，(1/2)³ = 1/8。β 衰變時中子變質子，質量數不變、原子序 +1，變成氙-131（Z = 54）。'},
+{ch:2,src:'期末考題型',q:'拉塞福 α 粒子散射實驗中，大多數 α 粒子直接穿過金箔，只有極少數大角度偏折。由此可推論？',o:['原子內的正電荷均勻分布','原子大部分是空的，正電荷與質量集中在很小的原子核','電子在固定的軌道上運動','原子核由質子和中子組成','電子的質量很大'],a:1,e:'大多數穿透 → 原子大部分空間是空的；少數大角度偏折 → 撞到體積很小、帶正電、質量很大的原子核。中子是查兌克後來發現的，不能從此實驗推論。'},
+{ch:3,src:'仿 115 學測 Q42',q:'在路易斯結構中，下列哪一個分子的孤對電子總數最多？',o:['{CH4}','{NH3}','{H2O}','{CO2}','{C2H4}'],a:3,e:'孤對電子數：{CH4} 0、{NH3} 1、{H2O} 2、{CO2} 4（每個 O 各 2 對）、{C2H4} 0。'},
+{ch:3,src:'期末考題型',q:'下列何者是極性分子？',o:['{CO2}','{CH4}','{NH3}','{CCl4}','{N2}'],a:2,e:'{NH3} 為角錐形，N 上有孤對電子，形狀不對稱，所以是極性分子。{CO2}、{CH4}、{CCl4} 形狀對稱，{N2} 為非極性鍵。'},
+{ch:3,src:'期末考題型',q:'某物質熔點 801 °C，固態不導電，熔融態及水溶液都可以導電。此物質最可能是？',o:['鑽石','氯化鈉','鈉','冰','蔗糖'],a:1,e:'熔點高、固態不導電、熔融可導電是離子化合物的特徵。鑽石不導電；鈉固態就能導電；冰、蔗糖熔點低且不導電。'},
+{ch:3,src:'期末考題型',q:'將少量碘分別溶於下列溶劑，哪一個溶液呈紫色？',o:['乙醇','丙酮','乙醚','正己烷','乙酸乙酯'],a:3,e:'碘溶在非極性溶劑（正己烷、四氯化碳）中呈紫色；溶在含氧的溶劑中呈褐色。'},
+{ch:3,src:'AI 預測',q:'下列沸點比較，哪些正確？（應選兩項）',o:['{H2O} > {H2S}','{CH4} > {SiH4}','{C2H5OH} > {CH3OCH3}','HF < HCl','正戊烷 < 新戊烷'],a:[0,2],e:'{H2O}、乙醇有氫鍵，沸點較高。{CH4} 分子量較小，沸點低於 {SiH4}；HF 有氫鍵，沸點高於 HCl；正戊烷（36 °C）分子較長，沸點高於新戊烷（9.5 °C）。'},
+{ch:4,src:'期末考題型',q:'工業上加熱石灰石製造生石灰：{CaCO3} → {CaO} + {CO2}。此反應的原子使用效率為多少？（Ca = 40）',o:['44%','50%','56%','78%','100%'],a:2,e:'目標產物 {CaO} = 56，全部產物 = 56 + 44 = 100。原子使用效率 = 56 ÷ 100 × 100% = 56%。'},
+{ch:4,src:'仿 114 學測 Q32',q:'某化合物含 C 40.0%、H 6.7%、O 53.3%（重量），分子量 180。其分子式為何？',o:['{CH2O}','{C2H4O2}','{C3H6O3}','{C6H12O6}','{C6H6O6}'],a:3,e:'C：40.0/12 = 3.33；H：6.7/1 = 6.7；O：53.3/16 = 3.33 → 1：2：1，實驗式 {CH2O}（式量 30）。180 ÷ 30 = 6，分子式 {C6H12O6}。'},
+{ch:4,src:'期末考題型',q:'取 10.0 g 鋅銅合金加入足量稀鹽酸，完全反應後產生 0.10 g 氫氣。合金中銅的質量百分率為何？（Zn = 65）',o:['32.5%','50.0%','67.5%','75.0%','96.8%'],a:2,e:'Zn + 2HCl → {ZnCl2} + {H2}。{H2} = 0.10 ÷ 2 = 0.050 mol = Zn 的莫耳數，Zn 質量 = 0.050 × 65 = 3.25 g。銅 = 10.0 − 3.25 = 6.75 g → 67.5%。銅不和稀鹽酸反應。'},
+{ch:4,src:'期末考題型',q:'98% 的濃硫酸，比重 1.84，其體積莫耳濃度約為多少 M？',o:['9.2','10.0','18.0','18.4','36.8'],a:3,e:'M = 1000 × 1.84 × 0.98 ÷ 98 = 18.4 M。'},
+{ch:4,src:'AI 預測',q:'4.0 g 氫氣與 16.0 g 氧氣混合點燃，最多可生成多少克水？',o:['9 g','18 g','20 g','36 g','40 g'],a:1,e:'2{H2} + {O2} → 2{H2O}。{H2} 2.0 mol（÷2 = 1.0）、{O2} 0.50 mol（÷1 = 0.50），{O2} 是限量試劑。生成 {H2O} 1.0 mol = 18 g，剩下 {H2} 1.0 mol。'},
+{ch:4,src:'期末考題型',q:'某烴 0.70 g 完全燃燒，生成 2.20 g {CO2} 和 0.90 g {H2O}。若其分子量為 70，分子式為何？',o:['{C5H12}','{C5H10}','{C4H8}','{C6H12}','{C4H10}'],a:1,e:'C = 2.20 × 12/44 = 0.60 g（0.050 mol）；H = 0.90 × 2/18 = 0.10 g（0.10 mol）；0.60 + 0.10 = 0.70，不含氧。C：H = 1：2，實驗式 {CH2}（14），70 ÷ 14 = 5 → {C5H10}。'},
+{ch:5,src:'期末考題型',q:'平衡 {C3H8} + {O2} → {CO2} + {H2O}，最簡整數係數的總和為何？',o:['10','12','13','15','26'],a:2,e:'{C3H8} + 5{O2} → 3{CO2} + 4{H2O}，係數和 1 + 5 + 3 + 4 = 13。'},
+{ch:5,src:'期末考題型',q:'已知生成熱（kJ/mol）：{CO2}(g) −394、{H2O}(l) −286、{CH4}(g) −75。甲烷的莫耳燃燒熱約為多少？',o:['−605 kJ','−680 kJ','−891 kJ','−966 kJ','−1041 kJ'],a:2,e:'{CH4} + 2{O2} → {CO2} + 2{H2O}。ΔH = [−394 + 2(−286)] − (−75) = −966 + 75 = −891 kJ。'},
+{ch:5,src:'仿 114 學測 Q55',q:'莫耳燃燒熱（kJ/mol）：甲烷 −890、乙烷 −1560、丙烷 −2220、正丁烷 −2878、正辛烷 −5470。以<b>每克</b>燃料計算，何者放熱最多？',o:['甲烷','乙烷','丙烷','正丁烷','正辛烷'],a:0,e:'每克放熱：甲烷 890/16 = 55.6、乙烷 1560/30 = 52.0、丙烷 2220/44 = 50.5、正丁烷 2878/58 = 49.6、正辛烷 5470/114 = 48.0 kJ/g。'},
+{ch:5,src:'期末考題型',q:'下列關於反應熱的敘述，哪些正確？（應選兩項）',o:['水的汽化是吸熱過程','ΔH > 0 表示放熱反應','{O2}(g) 的莫耳生成熱為 0','逆反應的 ΔH 與正反應相同','莫耳燃燒熱都是正值'],a:[0,2],e:'ΔH > 0 是吸熱；逆反應的 ΔH 大小相同但正負相反；燃燒是放熱，燃燒熱為負值。'},
+{ch:5,src:'仿 114 學測 Q54',q:'{TiCl4} 與水反應生成 {TiO2} 與 HCl。以最簡整數平衡後，{H2O} 的係數是多少？',o:['1','2','3','4','6'],a:1,e:'{TiCl4} + 2{H2O} → {TiO2} + 4HCl：Ti 1 = 1、Cl 4 = 4、O 2 = 2、H 4 = 4。'},
+{ch:6,src:'仿 115 學測 Q19',q:'下列各反應後的溶液，何者能使藍色石蕊試紙變紅？',o:['鈉投入水中','氧化鈣溶於水','{SO2} 溶於雨水','小蘇打溶於水','氨氣溶於水'],a:2,e:'藍色石蕊遇酸變紅。{SO2} + {H2O} → {H2SO3}，呈酸性。其他四項都是鹼性。'},
+{ch:6,src:'期末考題型',q:'25 °C 時，下列哪些溶液的 pH 小於 7？（應選兩項）',o:['{NH4Cl} 水溶液','{CH3COONa} 水溶液','10<sup>−8</sup> M 的 HCl 溶液','{Na2CO3} 水溶液','{NaCl} 水溶液'],a:[0,2],e:'{NH4Cl} 是強酸弱鹼鹽，呈酸性。極稀的酸 pH 只會略小於 7（約 6.98），不會超過 7。{CH3COONa}、{Na2CO3} 呈鹼性，{NaCl} 中性。'},
+{ch:6,src:'期末考題型',q:'某溶液滴入酚酞呈無色，另取一份滴入甲基橙呈黃色。此溶液的 pH 範圍最可能是？',o:['小於 3.1','3.1～4.4','4.4～8','8～10','大於 10'],a:2,e:'酚酞無色 → pH < 8；甲基橙黃色 → pH > 4.4。所以 4.4 < pH < 8，可能是弱酸性、中性或極弱鹼性。'},
+{ch:6,src:'AI 預測',q:'25 °C 時，0.010 M 的 {Ba(OH)2} 溶液 pH 約為多少？（log 2 = 0.30）',o:['2.0','11.7','12.0','12.3','13.0'],a:3,e:'[{OH^-}] = 2 × 0.010 = 0.020 M，pOH = 2 − 0.30 = 1.70，pH = 14 − 1.70 = 12.3。'},
+{ch:6,src:'期末考題型',q:'在 {AgNO3} 與 {Cu(NO3)2} 的混合溶液中加入少量鐵粉，充分反應後過濾，在濾渣中加稀鹽酸沒有氣泡。下列何者一定正確？',o:['濾渣一定含 Ag','濾渣一定含 Cu','濾渣含 Fe','濾液中一定沒有 {Ag^+}','濾液中一定沒有 {Cu^2+}'],a:0,e:'活性 Fe > Cu > Ag，鐵先置換 {Ag^+}，所以濾渣一定有 Ag。加鹽酸沒氣泡表示鐵已用完。鐵是少量，Cu 不一定有析出，{Ag^+}、{Cu^2+} 也不一定用完。'},
+{ch:6,src:'仿 114 學測 Q35',q:'光觸媒反應 2{CO2} + 4{H2O} → 2{CH3OH} + 3{O2} 中，碳的氧化數如何變化？',o:['+4 → +2','+4 → −2，碳被還原','+4 → −2，碳被氧化','+2 → −2','不變'],a:1,e:'{CO2} 中 C 為 +4；{CH3OH} 中 C：x + 4(+1) + (−2) = 0 → x = −2。氧化數下降 = 被還原；O 由 −2 升到 0 被氧化。'},
+{ch:7,src:'期末考題型',q:'環己醇是六碳環，其中一個碳上接一個 −OH。其分子式為何？',o:['{C6H10O}','{C6H12O}','{C6H14O}','{C6H6O}','{C6H12O2}'],a:1,e:'環己烷 {C6H12}，把一個 H 換成 −OH：{C6H11OH} = {C6H12O}。環狀結構的不飽和度為 1。'},
+{ch:7,src:'仿 114 學測 Q33',q:'下列聚合物與其單體的配對，哪些正確？（應選兩項）',o:['澱粉—葡萄糖','蛋白質—脂肪酸','油脂—甘油','纖維素—葡萄糖','DNA—胺基酸'],a:[0,3],e:'蛋白質的單體是胺基酸，DNA 的單體是核苷酸。油脂是甘油和脂肪酸形成的酯，不是聚合物。'},
+{ch:7,src:'期末考題型',q:'在含 {Ca^2+}、{Mg^2+} 的硬水中，哪一種物質的去污能力會明顯下降？',o:['十二烷基苯磺酸鈉','肥皂（硬脂酸鈉）','乙醇','正己烷','兩種清潔劑都不受影響'],a:1,e:'肥皂的脂肪酸根會和 {Ca^2+}、{Mg^2+} 生成不溶於水的沉澱（皂垢）。合成清潔劑的磺酸鈣、磺酸鎂可溶於水，不受硬水影響。'},
+{ch:7,src:'期末考題型',q:'下列檢驗方法與檢驗對象的配對，何者正確？',o:['CO—澄清石灰水','澱粉—KI 溶液','蛋白質—濃硝酸呈黃色','{Na^+} 與 {K^+}—加 {BaCl2}','{H2SO4} 與 {AgNO3}—加 {BaCl2}'],a:2,e:'澄清石灰水檢驗 {CO2}；澱粉要用碘分子 {I2}；{Na^+}、{K^+} 用焰色區分；{BaCl2} 和兩者都生成白色沉澱，無法區分。'},
+{ch:7,src:'AI 預測',q:'下列何者是縮合聚合物？',o:['聚乙烯','聚丙烯','聚氯乙烯','耐綸 66','聚苯乙烯'],a:3,e:'耐綸 66 由己二酸與己二胺縮合，脫去水分子。其餘四種都是含 C=C 的單體加成聚合而成。'},
+{ch:8,src:'期末考題型',q:'下列關於能源的敘述，哪些正確？（應選兩項）',o:['巴西以甘蔗製成的酒精屬於化石燃料','九五無鉛汽油含 95% 的異辛烷','核反應遵守質能守恆','天然氣的主要成分是甲烷','氫氧燃料電池的正極反應物是氫氣'],a:[2,3],e:'甘蔗酒精是生質能源；95 指抗震爆能力相當於 95% 異辛烷的標準油；燃料電池正極是 {O2} 被還原，負極才是 {H2}。'},
+{ch:8,src:'仿 114 學測 Q57',q:'甲烷燃燒熱 −890 kJ/mol，丙烷 −2220 kJ/mol。要產生相同的 2220 kJ 熱量，排放的 {CO2} 何者較少？',o:['甲烷較少','丙烷較少','兩者相同','無法判斷','甲烷燃燒不產生 {CO2}'],a:0,e:'甲烷需要 2220 ÷ 890 = 2.49 mol，產生 2.49 mol {CO2}；丙烷 1 mol 產生 3 mol {CO2}。甲烷較少。'},
+{ch:8,src:'期末考題型',q:'一般汙水的 COD 值都大於 BOD 值，主要原因是？',o:['化學氧化劑能氧化部分微生物無法分解的物質','微生物會製造氧氣','COD 測定的溫度比較低','BOD 只測無機物','兩者單位不同'],a:0,e:'BOD 只計算微生物能分解的有機物；強氧化劑（如重鉻酸鉀）可以氧化更多種物質，所以 COD 較大。'},
+{ch:8,src:'期末考題型',q:'將含氯的廢家具、夾板當燃料燃燒，最可能排放下列哪一種劇毒汙染物？',o:['戴奧辛','臭氧','氫氣','氮氣','水蒸氣'],a:0,e:'含氯有機物在低溫、不完全燃燒時會生成戴奧辛。'},
+{ch:8,src:'期末考題型',q:'奧士華法以氨製造硝酸，若中間產物 NO 全部回收再利用，1 mol {NH3} 理論上可製得多少 mol {HNO3}？',o:['1/3','2/3','1','2','3'],a:2,e:'總反應 {NH3} + 2{O2} → {HNO3} + {H2O}，N 原子守恆，1 mol 氨對應 1 mol 硝酸。'},{ch:1,src:'學生題庫',ext:'分科延伸',q:'下列關於理想氣體的敘述，何者<b>錯誤</b>？',o:['氣體分子本身不佔有體積','氣體分子之間沒有任何作用力','氣體分子進行完全彈性碰撞','在高溫低壓下，真實氣體的行為最接近理想氣體','相同溫度下，不同種類理想氣體的平均速率相同'],a:4,e:'同溫下不同氣體的<b>平均動能</b>相同（E<sub>k</sub> = 3/2 kT），但方均根速率 v = √(3RT/M) 與分子量的平方根成反比，所以分子量不同，速率就不同。高溫低壓時分子間距大、作用力小，最接近理想氣體。'},
+{ch:1,src:'學生題庫',ext:'分科延伸',q:'同溫同壓下，某未知氣體 X 的擴散速率是氧氣的 1/2 倍，氣體 X 的分子量為何？（O = 16）',o:['16','32','64','128','256'],a:3,e:'格雷姆擴散定律：r<sub>X</sub> / r<sub>O₂</sub> = √(M<sub>O₂</sub> / M<sub>X</sub>)。1/2 = √(32 / M<sub>X</sub>)，平方得 1/4 = 32 / M<sub>X</sub>，M<sub>X</sub> = <b>128</b>。'},
+{ch:5,src:'學生題庫',q:'已知 C(s) + {O2}(g) → {CO2}(g)　ΔH = −393.5 kJ；CO(g) + ½{O2}(g) → {CO2}(g)　ΔH = −283.0 kJ。求 C(s) + ½{O2}(g) → CO(g) 的 ΔH。',o:['−676.5 kJ','−110.5 kJ','+110.5 kJ','+676.5 kJ','−221.0 kJ'],a:1,e:'黑斯定律：第 1 式減第 2 式（第 2 式倒過來寫，ΔH 變號）即得目標反應。ΔH = (−393.5) − (−283.0) = <b>−110.5 kJ</b>。這也是 CO 的莫耳生成熱。'},
+{ch:5,src:'學生題庫',ext:'超出高中範圍',q:'某反應的 ΔH > 0 且 ΔS > 0，此反應在什麼條件下會自發進行？',o:['任何溫度都自發','任何溫度都不自發','低溫下自發','高溫下自發','無法判斷'],a:3,e:'吉布斯自由能 ΔG = ΔH − TΔS，ΔG < 0 時自發。ΔH、ΔS 都為正時，溫度夠高使 TΔS > ΔH，ΔG 才會小於 0，所以<b>高溫自發</b>。例：冰在 0 °C 以上自動熔化（吸熱、亂度增加）。高中課程不教 ΔG，學測與分科都不考，當作大學預習即可。'},
+{ch:5,src:'學生題庫',ext:'分科延伸',q:'哈柏法：{N2}(g) + 3{H2}(g) ⇌ 2{NH3}(g)　ΔH = −92 kJ。下列哪一項操作可以<b>提高</b>氨的產率？',o:['升高反應溫度','擴大反應容器體積','加入鐵粉作為催化劑','抽出部分生成的氨氣','定容下通入氦氣'],a:3,e:'勒沙特列原理：移除產物，平衡向右移動補充，產率提高。(A) 正反應放熱，升溫使平衡左移；(B) 擴大體積、壓力下降，平衡向氣體莫耳數多的左邊移；(C) 催化劑只加快達到平衡，不改變產率；(E) 定容加入惰性氣體，各成分分壓不變，平衡不移動。'},
+{ch:6,src:'學生題庫',ext:'分科延伸',q:'下列哪一組溶液等體積混合後，最能形成有效的緩衝溶液？',o:['0.1 M HCl 與 0.1 M NaCl','0.1 M NaOH 與 0.1 M {CH3COONa}','0.2 M {CH3COOH} 與 0.1 M NaOH','0.1 M HCl 與 0.1 M NaOH','0.1 M {HNO3} 與 0.1 M {KNO3}'],a:2,e:'緩衝溶液＝弱酸＋其共軛鹼（或弱鹼＋其共軛酸）。(C) 醋酸過量，被 NaOH 中和一半後，溶液同時含 0.05 M {CH3COOH} 與 0.05 M {CH3COO^-}，加少量酸或鹼時 pH 變化很小。其他選項都是強酸、強鹼或已完全中和。'},
+{ch:8,src:'學生題庫',q:'關於大氣中二次汙染物（如 PM2.5 中的硫酸鹽、硝酸鹽、銨鹽）與酸雨的敘述，何者<b>錯誤</b>？',o:['燃煤電廠排放的 {SO2} 經氧化後形成硫酸，再與氨反應產生硫酸銨微粒','汽機車引擎高溫運轉時，空氣中的 {N2} 與 {O2} 反應產生 {NOx}','正常雨水因溶有 {CO2} 呈弱酸性（pH 約 5.6），臺灣環保單位以 pH < 5.0 定義酸雨','光化學煙霧的主要成分臭氧與 PAN 屬於一次汙染物','觸媒轉化器可將廢氣中的 CO 與 {NOx} 轉化為 {CO2} 與 {N2}'],a:3,e:'臭氧與 PAN（過氧硝酸乙醯酯）是 {NOx} 和揮發性有機物（VOCs）經紫外線照射、發生光化學反應後才生成的，屬於<b>二次汙染物</b>。(A) {SO2} → {SO3} → {H2SO4}，再和 {NH3} 中和成 {(NH4)2SO4}。(C) 有些課本以 pH < 5.6 作為酸雨標準，考試時以題目敘述為準。'},
+{ch:5,src:'學生題庫',q:'已知：① {CH4}(g) + 2{O2}(g) → {CO2}(g) + 2{H2O}(g)　ΔH₁ = −802 kJ；② 2{H2}(g) + {O2}(g) → 2{H2O}(g)　ΔH₂ = −484 kJ；③ CO(g) + ½{O2}(g) → {CO2}(g)　ΔH₃ = −283 kJ。求甲烷水蒸氣重組 {CH4}(g) + {H2O}(g) → CO(g) + 3{H2}(g) 的 ΔH。',o:['−206 kJ','+206 kJ','−35 kJ','+35 kJ','+690 kJ'],a:1,e:'目標式 = ① − (3/2)×② − ③。<br>ΔH = (−802) − (3/2)(−484) − (−283) = −802 + 726 + 283 = <b>+207 kJ</b>。<br>算出來是 +207，選項中最接近的是 +206 kJ，所以選 (B)。差 1 kJ 是因為題目給的 ΔH 都取整數；文獻上這個反應的標準值約為 +206 kJ。驗算原子：C 1=1、H 4+2=6、O 1=1 ✓。吸熱反應，所以工業上要高溫進行。'},
+{ch:4,src:'學生題庫',q:'要配製 0.20 M 的 NaOH 溶液 500 mL（NaOH = 40.0），現有重量百分率 40.0%、密度 1.40 g/cm³ 的濃 NaOH 溶液，需要量取多少 mL 來稀釋？',o:['5.0','7.1','10.0','14.3','28.6'],a:1,e:'需要 NaOH：0.20 × 0.500 = 0.10 mol = 4.0 g。<br>濃溶液體積 V × 1.40 × 0.400 = 4.0 → V = 4.0 ÷ 0.56 ≈ <b>7.1 mL</b>。<br>另解：濃溶液 M = 1000 × 1.40 × 0.400 ÷ 40.0 = 14.0 M，M₁V₁ = M₂V₂ → 14.0 × V = 0.20 × 500 → V ≈ 7.1 mL。'},
+{ch:7,src:'學生題庫',q:'關於水楊酸與乙醯水楊酸（阿斯匹靈）的敘述，哪些正確？（應選兩項）',o:['水楊酸分子同時含有羧基（−COOH）與酚羥基（−OH）','乙醯水楊酸可由水楊酸與乙醇在濃硫酸催化下酯化製得','加入 {FeCl3} 溶液可檢驗阿斯匹靈產品中是否殘留水楊酸','兩者都屬於芳香烴','乙醯水楊酸完全水解後，產物只有水楊酸一種'],a:[0,2],e:'(B) 要用<b>乙酐</b>（或乙醯氯）和水楊酸的酚羥基反應；水楊酸和乙醇反應得到的是水楊酸乙酯。(C) 酚羥基遇 {FeCl3} 呈紫色，阿斯匹靈的酚羥基已被酯化，不會變色（此檢驗屬選修化學）。(D) 烴只含 C、H，兩者含 O，是烴的衍生物。(E) 水解產物是水楊酸和乙酸兩種。'}];
+let ans=store.get('mans',{});
+const sk=q=>q.src.startsWith('期末')?'期末':q.src.startsWith('學生')?'題庫':q.src.includes('學測')?'學測':'AI';
+function mcard(q0,i){const q=lang==='en'?{...q0,...EN.m[i]}:q0;const multi=Array.isArray(q.a),st=ans[i],L='ABCDE';
+ const cls=(j)=>{if(st==null)return'';const right=multi?q.a.includes(j):q.a===j;const picked=multi?st.includes(j):st===j;return right?'right':picked?'wrong':''};
+ return`<div class="qcard ${st!=null?'done':''}" data-i="${i}"><span class="pill">CH${q.ch}</span><span class="pill ${sk(q)==='AI'?'ai':sk(q)==='學測'?'ex':''}">${srcL(q.src)}</span>${q.ext?`<span class="pill ai">${extL(q.ext)}</span>`:''}${multi?`<span class="pill ai">${T('應選'+['','','兩','三'][q.a.length]+'項','Choose '+['','','two','three'][q.a.length])}</span>`:''}<div class="stem">${F(q.q)}</div><div class="opts">${q.o.map((o,j)=>`<button class="opt ${cls(j)}" data-j="${j}">(${L[j]}) ${F(o)}</button>`).join('')}</div>${multi&&st==null?`<div class="btns"><button class="pri" data-sub="1">${T('送出','Submit')}</button></div>`:''}<div class="exp"><b>${T('答案：','Answer: ')}${multi?q.a.map(x=>'('+L[x]+')').join(''):'('+L[q.a]+')'}</b>　${F(q.e)}</div></div>`}
+function mrender(){const f=$('#mf').value,s=$('#ms').value;const L=M.map((q,i)=>[q,i]).filter(([q])=>(f==='all'||q.ch==f)&&(s==='all'||sk(q)===s));$('#mlist').innerHTML=L.map(([q,i])=>mcard(q,i)).join('');
+ const done=L.filter(([,i])=>ans[i]!=null),ok=done.filter(([q,i])=>Array.isArray(q.a)?q.a.length===ans[i].length&&q.a.every(x=>ans[i].includes(x)):q.a===ans[i]);$('#mscore').textContent=T(`答對 ${ok.length} / 已作答 ${done.length}（共 ${L.length} 題）`,`${ok.length} correct / ${done.length} answered (${L.length} questions)`)}
+const picks={};
+$('#mlist').addEventListener('click',ev=>{const c=ev.target.closest('.qcard');if(!c)return;const i=+c.dataset.i,q=M[i];if(ans[i]!=null)return;
+ if(ev.target.closest('[data-sub]')){const p=picks[i]||[];if(!p.length)return;ans[i]=p.sort();store.set('mans',ans);mrender();return}
+ const b=ev.target.closest('.opt');if(!b)return;const j=+b.dataset.j;
+ if(Array.isArray(q.a)){const p=picks[i]=picks[i]||[];const k=p.indexOf(j);k<0?p.push(j):p.splice(k,1);b.classList.toggle('pick',k<0)}else{ans[i]=j;store.set('mans',ans);mrender()}});
+$('#mf').onchange=mrender;$('#ms').onchange=mrender;$('#mreset').onclick=()=>{ans={};for(const k in picks)delete picks[k];store.set('mans',ans);mrender()};
+
+/* ---------- written ---------- */
+let notes=store.get('notes',{});
+const W=[
+{ch:1,src:'期末考題型',t:'溶解度與再結晶',q:'{KNO3} 的溶解度：80 °C 為 169 g/100 g 水，20 °C 為 32 g/100 g 水。將 80 °C 的 {KNO3} 飽和溶液 538 g 冷卻到 20 °C，可析出多少克 {KNO3}？',h:'先求 538 g 飽和溶液裡有多少水：每 269 g 飽和溶液含 100 g 水。',s:'80 °C 飽和溶液：100 g 水 + 169 g {KNO3} = 269 g。<br>538 ÷ 269 = 2 → 含水 200 g、{KNO3} 338 g。<br>20 °C 時 200 g 水可溶 32 × 2 = 64 g。<br>析出量 = 338 − 64 = <b>274 g</b>。'},
+{ch:1,src:'仿 115 學測 Q20',t:'加熱曲線求總熱量',q:'將 36 g、−10 °C 的冰加熱成 110 °C 的水蒸氣，共需多少 kJ？<br>（冰比熱 2.1、水 4.18、水蒸氣 2.0 J/(g·°C)；莫耳熔化熱 6.0 kJ/mol；莫耳汽化熱 40.7 kJ/mol）',h:'分成 5 段：冰升溫 → 熔化 → 水升溫 → 汽化 → 蒸氣升溫。36 g 水 = 2 mol。',s:'① 冰 −10 → 0 °C：36 × 2.1 × 10 = 756 J = 0.76 kJ<br>② 熔化：2 × 6.0 = 12.0 kJ<br>③ 水 0 → 100 °C：36 × 4.18 × 100 = 15048 J = 15.05 kJ<br>④ 汽化：2 × 40.7 = 81.4 kJ<br>⑤ 水蒸氣 100 → 110 °C：36 × 2.0 × 10 = 720 J = 0.72 kJ<br>總和 ≈ <b>109.9 kJ</b>。汽化那段就占了約 74%，所以沸騰平台最長。'},
+{ch:2,src:'期末考題型',t:'核反應式與衰變次數',q:'(a) 完成核分裂反應式：<sup>235</sup><sub>92</sub>U + <sup>1</sup><sub>0</sub>n → <sup>141</sup><sub>56</sub>Ba + <sup>92</sup><sub>36</sub>Kr + ？<br>(b) 鈾-238（Z = 92）經過一連串 α 和 β 衰變，最後變成鉛-206（Z = 82）。共發生幾次 α 衰變、幾次 β 衰變？',h:'質量數與原子序都要守恆。β 衰變不改變質量數，所以先用質量數算 α 次數。',s:'(a) 質量數：235 + 1 = 141 + 92 + x → x = 3；原子序：92 = 56 + 36，已守恆。答案：<b>3 <sup>1</sup><sub>0</sub>n</b>。<br>(b) 質量數減少 238 − 206 = 32，每次 α 減 4 → <b>8 次 α</b>。<br>8 次 α 使原子序減 16：92 − 16 = 76；要變成 82 還要 +6，每次 β 原子序 +1 → <b>6 次 β</b>。'},
+{ch:2,src:'期末考題型',t:'週期表元素推論（非選題組）',q:'A、B、C、D 是原子序 1～20 的元素：A 是非金屬性最強的元素；B 的 +1 價離子和氖的電子排列相同；C 在第三週期，其最高價氧化物的水溶液是最強酸；D 原子的 M 層有 2 個電子。<br>(a) 寫出 A～D 的元素符號。(b) 將四者依原子半徑由大到小排列。(c) 寫出 B 與 C 形成的化合物化學式和鍵結種類。(d) 若發現第 120 號元素，它應位於第幾週期、第幾族？',h:'B⁺ 是 2、8，所以 B 是 2、8、1。D 是 2、8、2。',s:'(a) A = <b>F</b>、B = <b>Na</b>、C = <b>Cl</b>（{HClO4}）、D = <b>Mg</b>。<br>(b) Na、Mg、Cl 同在第三週期，越左越大；F 在第二週期最小：<b>Na > Mg > Cl > F</b>。<br>(c) <b>NaCl</b>，金屬與非金屬形成<b>離子鍵</b>。<br>(d) 第 7 週期到 118 號結束，119、120 在第 8 週期；120 號在 <b>第 8 週期、第 2 族（IIA）</b>，和 Ca 同族。'},
+{ch:3,src:'仿 113、115 學測',t:'畫路易斯結構',q:'畫出下列分子的路易斯結構，並寫出每個分子的孤對電子總數：(a) {H2O} (b) {NH3} (c) {CO2} (d) CO (e) 甲醇 {CH3OH}',h:'先算總價電子數，用單鍵連好骨架，剩下的電子補成八隅體；不夠就改成雙鍵或三鍵。',s:'(a) H−O−H，O 上 2 對 → <b>2 對</b>（價電子 8）<br>(b) N 接 3 個 H，N 上 1 對 → <b>1 對</b>（價電子 8）<br>(c) O=C=O，每個 O 上 2 對 → <b>4 對</b>（價電子 16）<br>(d) C≡O，C 與 O 各 1 對 → <b>2 對</b>（價電子 10）<br>(e) C 接 3 個 H 和 1 個 O，O 再接 H；O 上 2 對 → <b>2 對</b>（價電子 14）<br>檢查：每個 C、N、O 周圍都是 8 個電子，H 是 2 個。'},
+{ch:3,src:'期末考題型',t:'用分子間作用力解釋',q:'(a) 乙醇（{C2H5OH}）與甲醚（{CH3OCH3}）分子量都是 46，為什麼乙醇沸點 78 °C，甲醚只有 −24 °C？<br>(b) 為什麼 {NaCl} 固體不導電，但水溶液可以導電？',h:'(a) 看 H 是否接在 O 上。(b) 導電需要可以移動的帶電粒子。',s:'(a) 乙醇有 −OH，H 接在電負度大的 O 上，分子間能形成<b>氫鍵</b>；甲醚的 H 都接在 C 上，分子間沒有氫鍵。要破壞氫鍵需要較多能量，所以乙醇沸點高很多。<br>(b) {NaCl} 是離子化合物，固態時 {Na^+}、{Cl^-} 被固定在晶格中不能移動；溶於水後解離成可自由移動的離子，所以能導電。'},
+{ch:4,src:'期末考題型',t:'燃燒分析求分子式',q:'取 1.50 g 只含 C、H、O 的有機物進行燃燒分析，過氯酸鎂管增重 0.90 g，{NaOH} 管增重 2.20 g。<br>(a) 求實驗式。(b) 若分子量為 60，求分子式。(c) 若兩支吸收管順序對調，會發生什麼問題？',h:'過氯酸鎂吸水、{NaOH} 吸 {CO2}。O 的質量用減的。',s:'(a) H = 0.90 × 2/18 = 0.10 g；C = 2.20 × 12/44 = 0.60 g；O = 1.50 − 0.60 − 0.10 = 0.80 g。<br>莫耳數比 C：H：O = 0.60/12：0.10/1：0.80/16 = 0.05：0.10：0.05 = 1：2：1 → 實驗式 <b>{CH2O}</b>（式量 30）。<br>(b) 60 ÷ 30 = 2 → <b>{C2H4O2}</b>（例如醋酸）。<br>(c) {NaOH} 會同時吸收水和 {CO2}，過氯酸鎂管幾乎不增重，無法分別得到水和 {CO2} 的質量，C、H 的含量都會算錯。'},
+{ch:4,src:'期末考題型',t:'含結晶水的濃度換算',q:'將 25.0 g 的 {CuSO4·5H2O} 溶於水，配成 250 mL 溶液，溶液密度 1.04 g/mL。（Cu = 63.5、S = 32、O = 16、H = 1）<br>(a) 體積莫耳濃度 (b) {CuSO4} 的重量百分率 (c) 取 10.0 mL 稀釋成 100 mL 後的濃度',h:'{CuSO4·5H2O} 式量 = 159.5 + 90 = 249.5 ≈ 250。',s:'(a) n = 25.0 ÷ 249.5 ≈ 0.100 mol；M = 0.100 ÷ 0.250 = <b>0.400 M</b>。<br>(b) 溶液質量 = 250 × 1.04 = 260 g；{CuSO4} 質量 = 0.100 × 159.5 = 15.95 g；15.95 ÷ 260 × 100% = <b>6.13%</b>。<br>(c) M₁V₁ = M₂V₂：0.400 × 10.0 = M₂ × 100 → <b>0.0400 M</b>。'},
+{ch:4,src:'期末考題型',t:'產率與原子使用效率',q:'加熱 12.25 g {KClO3}（式量 122.5），以 {MnO2} 催化：2{KClO3} → 2KCl + 3{O2}。在 0 °C、1 atm 下收集到 2.69 L 氧氣。<br>(a) 理論上可得多少升氧氣？(b) 產率 (c) 此反應製備氧氣的原子使用效率（KCl = 74.5）',h:'產率看實際收集量，原子使用效率只看反應式。',s:'(a) {KClO3} = 12.25 ÷ 122.5 = 0.100 mol → {O2} = 0.100 × 3/2 = 0.150 mol → 0.150 × 22.4 = <b>3.36 L</b>。<br>(b) 2.69 ÷ 3.36 × 100% = <b>80.1%</b>（約 80%）。<br>(c) 目標產物 3{O2} = 96；全部產物 = 2 × 74.5 + 96 = 245；96 ÷ 245 × 100% = <b>39.2%</b>。'},
+{ch:5,src:'期末考題型',t:'用生成熱求燃燒熱',q:'生成熱（kJ/mol）：{C2H5OH}(l) −278、{CO2}(g) −394、{H2O}(l) −286。<br>(a) 寫出乙醇燃燒的熱化學反應式並求 ΔH。(b) 23 g 乙醇完全燃燒放出的熱，可使多少公斤的水由 25 °C 升到 75 °C？（水比熱 4.18 J/(g·°C)）',h:'ΔH = 產物生成熱總和 − 反應物生成熱總和；{O2} 的生成熱是 0。',s:'(a) {C2H5OH}(l) + 3{O2}(g) → 2{CO2}(g) + 3{H2O}(l)<br>ΔH = [2(−394) + 3(−286)] − (−278) = −1646 + 278 = <b>−1368 kJ</b>。<br>(b) 23 g = 0.50 mol，放熱 0.50 × 1368 = 684 kJ = 684000 J。<br>m = 684000 ÷ (4.18 × 50) ≈ 3273 g ≈ <b>3.27 kg</b>。'},
+{ch:5,src:'仿 114 學測 Q56',t:'烷類燃燒熱的規律',q:'莫耳燃燒熱（kJ/mol）：甲烷 −890、乙烷 −1560、正丁烷 −2878、正戊烷 −3537。<br>(a) 寫出丙烷的分子式與分子量，並用碳數的線性關係估計丙烷的莫耳燃燒熱。(b) 若要產生 4440 kJ 熱量，需燃燒多少克丙烷？會產生多少克 {CO2}？',h:'丙烷碳數介於乙烷與丁烷正中間。',s:'(a) 烷類通式 C<sub>n</sub>H<sub>2n+2</sub>，丙烷 <b>{C3H8}</b>，分子量 3 × 12 + 8 = <b>44</b>。<br>取乙烷與丁烷的平均：(1560 + 2878) ÷ 2 = 2219 → 約 <b>−2219 kJ/mol</b>（實際值 −2220）。每多一個 {CH2} 約多 660 kJ。<br>(b) 4440 ÷ 2220 = 2.0 mol → 2.0 × 44 = <b>88 g</b> 丙烷。<br>{C3H8} + 5{O2} → 3{CO2} + 4{H2O}：{CO2} = 6.0 mol × 44 = <b>264 g</b>。'},
+{ch:6,src:'期末考題型',t:'酸鹼滴定',q:'取 20.0 mL 稀釋 10 倍後的食醋，用 0.100 M {NaOH} 滴定，到達當量點時用去 25.0 mL。<br>(a) 稀釋後醋酸的濃度 (b) 原食醋的濃度，以及每公升含多少克醋酸（{CH3COOH} = 60）(c) 當量點溶液呈酸性、中性或鹼性？應選哪一種指示劑？',h:'醋酸是單質子酸，n(酸) = n(鹼)。',s:'(a) 0.100 × 25.0 = M × 20.0 → M = <b>0.125 M</b>。<br>(b) 原食醋 0.125 × 10 = <b>1.25 M</b>；每公升 1.25 × 60 = <b>75 g</b>。<br>(c) 當量點生成 {CH3COONa}，醋酸根水解產生 {OH^-}，溶液呈<b>弱鹼性</b>，選變色範圍在鹼性的<b>酚酞</b>。'},
+{ch:6,src:'期末考題型',t:'過錳酸鉀滴定（氧化還原）',q:'取含 {FeSO4} 的溶液，加稀硫酸酸化後，用 0.020 M {KMnO4} 滴定，達終點時用去 15.0 mL。反應：{MnO4^-} + 5{Fe^2+} + 8{H^+} → {Mn^2+} + 5{Fe^3+} + 4{H2O}<br>(a) 指出氧化劑、還原劑，以及 Mn 的氧化數變化。(b) 溶液中含 {FeSO4} 多少克？（{FeSO4} = 152）(c) 如何判斷滴定終點？',h:'{MnO4^-}：{Fe^2+} = 1：5。',s:'(a) 氧化劑 <b>{MnO4^-}</b>（Mn：<b>+7 → +2</b>，被還原）；還原劑 <b>{Fe^2+}</b>（+2 → +3，被氧化）。這是一個<b>氧化還原反應</b>。<br>(b) {MnO4^-} = 0.020 × 0.0150 = 3.0 × 10<sup>−4</sup> mol；{Fe^2+} = 5 × 3.0 × 10<sup>−4</sup> = 1.5 × 10<sup>−3</sup> mol；1.5 × 10<sup>−3</sup> × 152 = <b>0.228 g</b>。<br>(c) {KMnO4} 本身是紫色，被還原成幾乎無色的 {Mn^2+}。當最後一滴使溶液出現<b>淡紫紅色且 30 秒不褪色</b>，就是終點，不需要另加指示劑。'},
+{ch:7,src:'期末考題型',t:'酯化反應的產率',q:'6.0 g 乙酸和過量乙醇在濃硫酸催化下加熱，得到 6.6 g 乙酸乙酯。<br>(a) 寫出反應式。(b) 求產率。(c) 求原子使用效率。(d) 濃硫酸有哪兩個作用？',h:'乙酸 60、乙酸乙酯 88、水 18。',s:'(a) {CH3COOH} + {C2H5OH} ⇌ {CH3COOC2H5} + {H2O}<br>(b) 乙酸 6.0 ÷ 60 = 0.10 mol → 理論產量 0.10 × 88 = 8.8 g；6.6 ÷ 8.8 × 100% = <b>75%</b>。<br>(c) 88 ÷ (88 + 18) × 100% = <b>83.0%</b>。<br>(d) <b>催化劑</b>（加快反應）；<b>吸水</b>，使平衡往生成酯的方向移動。'},
+{ch:7,src:'期末考題型',t:'肥皂與硬水',q:'(a) 說明界面活性劑去除油污的原理。(b) 為什麼肥皂在硬水中去污力會下降？寫出硬脂酸根（{C17H35COO^-}）與 {Ca^2+} 的反應式。(c) 合成清潔劑為什麼不受影響？',h:'畫出一端親水、一端親油的分子。',s:'(a) 分子一端是長碳鏈（<b>親油、疏水</b>），一端是帶電的羧酸根或磺酸根（<b>親水</b>）。親油端插入油污，親水端朝外，把油包成<b>微胞</b>分散在水中，再被水沖走。<br>(b) 硬水中的 {Ca^2+}、{Mg^2+} 會和脂肪酸根生成不溶的沉澱：2{C17H35COO^-} + {Ca^2+} → {(C17H35COO)2Ca}↓，肥皂被消耗，去污力下降。<br>(c) 烷基苯磺酸根與 {Ca^2+}、{Mg^2+} 形成的鹽可溶於水，不會沉澱。'},
+{ch:8,src:'期末考題型',t:'奧士華法製硝酸',q:'(a) 寫出奧士華法的三步平衡反應式。(b) 重量百分率 63.0%、比重 1.40 的濃硝酸，體積莫耳濃度是多少？(c) 要製造 5.0 L 這種濃硝酸，理論上至少需要 0 °C、1 atm 的氨氣多少升？（{HNO3} = 63）',h:'NO 回收時，總反應中 {NH3}：{HNO3} = 1：1。',s:'(a) 4{NH3} + 5{O2} → 4NO + 6{H2O}（Pt 觸媒）<br>2NO + {O2} → 2{NO2}<br>3{NO2} + {H2O} → 2{HNO3} + NO<br>(b) M = 1000 × 1.40 × 0.630 ÷ 63 = <b>14.0 M</b>。<br>(c) {HNO3} = 14.0 × 5.0 = 70 mol → {NH3} 70 mol × 22.4 = <b>1568 L</b>（約 1.57 × 10³ L）。'},
+{ch:8,src:'期末考題型',t:'生質能源計算',q:'(a) 寫出纖維素 {(C6H10O5)n} 水解成葡萄糖的反應式。(b) 寫出葡萄糖發酵成乙醇的反應式。(c) 1.62 kg 纖維素理論上可製得多少公斤乙醇？(d) 這些乙醇完全燃燒可放出多少 kJ？（乙醇莫耳燃燒熱 −1367 kJ/mol）',h:'{C6H10O5} 單元式量 162；1 個葡萄糖得 2 個乙醇。',s:'(a) {(C6H10O5)n} + n{H2O} → n{C6H12O6}<br>(b) {C6H12O6} → 2{C2H5OH} + 2{CO2}<br>(c) 1620 ÷ 162 = 10 mol 葡萄糖 → 20 mol 乙醇 × 46 = 920 g = <b>0.92 kg</b>。<br>(d) 20 × 1367 = <b>27340 kJ</b>（約 2.73 × 10⁴ kJ）。'},
+{ch:6,src:'學生題庫（混合題）',t:'鋁－空氣電池（附評分標準）',q:'鋁－空氣電池：負極為高純度鋁板，正極為可吸附 {O2} 的多孔碳材，電解質為 KOH 水溶液。放電時鋁被氧化成 [{Al(OH)4}]<sup>−</sup>，{O2} 在正極還原成 {OH^-}。<br>(1) 寫出負極（陽極）的半反應式。<br>(2) 若放電時消耗 5.4 g 鋁（Al = 27.0），外電路共轉移多少莫耳電子？',h:'Al 的氧化數 0 → +3，每個 Al 失去 3 個電子；用 {OH^-} 平衡原子與電荷。',s:'(1) <b>Al(s) + 4{OH^-}(aq) → [{Al(OH)4}]<sup>−</sup>(aq) + 3e<sup>−</sup></b><br>檢查：Al 1 = 1；O、H 各 4 = 4；電荷左邊 −4，右邊 −1 + (−3) = −4 ✓。<br>(2) Al = 5.4 ÷ 27.0 = 0.20 mol，Al：e⁻ = 1：3 → <b>0.60 mol</b> 電子。<br><b>評分標準</b>：(1) 化學式、係數正確且電子數正確才給分，電子寫在右邊（失去電子＝氧化）；(2) 答 0.60 mol，需列出 0.20 × 3 的算式。<br>補充：正極 {O2} + 2{H2O} + 4e<sup>−</sup> → 4{OH^-}，和鹼性氫氧燃料電池的正極相同。'},
+{ch:2,src:'學生題庫（混合題）',t:'氟-18 的正子衰變與半衰期（附評分標準）',q:'正子斷層造影（PET）使用氟-18（<sup>18</sup><sub>9</sub>F）標記的葡萄糖。<sup>18</sup><sub>9</sub>F 的半衰期約 110 分鐘，衰變時放出一個正子（<sup>0</sup><sub>+1</sub>e）和一個微中子（ν），變成穩定的氧同位素。<br>(1) 寫出核反應方程式。<br>(2) 上午 8:00 製備活度 800 MBq 的藥劑，到下午 1:30 剩下多少 MBq？',h:'質量數與原子序都守恆；先算經過幾個半衰期。',s:'(1) <b><sup>18</sup><sub>9</sub>F → <sup>18</sup><sub>8</sub>O + <sup>0</sup><sub>+1</sub>e + ν</b><br>質量數 18 = 18 + 0；原子序 9 = 8 + 1 ✓。正子衰變是質子變中子，原子序 −1（和 β 衰變相反）。<br>(2) 8:00 到 13:30 共 330 分鐘，330 ÷ 110 = 3 個半衰期；800 × (1/2)³ = <b>100 MBq</b>。<br><b>評分標準</b>：(1) 產物寫出 <sup>18</sup><sub>8</sub>O，且質量數、原子序都標示正確才給分；(2) 答 100 MBq，需寫出經過 3 個半衰期的過程。'}];
+function wcard(q,id){return`<div class="qcard"><span class="pill">CH${q.ch}</span><span class="pill ${q.src.startsWith('AI')?'ai':q.src.includes('學測')?'ex':''}">${srcL(q.src)}</span><h3>${q.t}</h3><div>${F(q.q)}</div><textarea data-n="${id}" placeholder="${T('寫下算式草稿（只存在這台裝置）','Scratch work (saved on this device only)')}">${(notes[id]||'').replace(/</g,'&lt;')}</textarea><div class="btns"><button data-t="hint">${T('提示','Hint')}</button><button class="pri" data-t="sol">${T('看詳解','Show solution')}</button></div><div class="hint">${F(q.h)}</div><div class="sol">${F(q.s)}</div></div>`}
+function wrender(){const f=$('#wf').value;$('#wlist').innerHTML=W.map((q,i)=>[lang==='en'?{...q,...EN.w[i]}:q,i]).filter(([q])=>f==='all'||q.ch==f).map(([q,i])=>wcard(q,'w'+i)).join('')}
+$('#wf').onchange=wrender;
+
+/* ---------- predict ---------- */
+const HB=['<b>新聞情境包裝課內計算</b>：登革熱防蚊液、福島核災、香蕉催熟、戴奧辛、木糖醇。題目很長，但最後考的都是課本公式，先找出「要算什麼」。','<b>化學計量占約四分之一</b>，原子使用效率連考兩題，天平題（氣體跑掉使質量減少）考兩題。','<b>「共有幾項正確」計數題</b>（第 6、7 題）：每個敘述都要判斷，不能用刪去法。','<b>非選題組固定在 17～19 題</b>：奧士華法、拉塞福散射、生質能源、水質 BOD／COD、週期表推論。反應式要平衡成最簡整數。','<b>圖表判讀</b>：溶解度曲線 2 題、加熱曲線 3 題、溶劑性質表 1 題。','<b>多選標示「應選兩項／三項」</b>，和學測混合題型一樣。','<b>和學測重疊度很高</b>：期末考題目多來自學測風格題庫，所以準備學測考點等於準備期末考。'];
+function prender(){$('#habits').innerHTML=(lang==='en'?EN.hb:HB).map(x=>'<li>'+x+'</li>').join('');
+const PB=[['化學計量（產率、原子使用效率）',95],['天平題／氣體逸出',70],['黑斯定律、燃燒熱',85],['週期表元素推論',80],['溶解度曲線、加熱曲線',80],['酸鹼 pH、指示劑',75],['有機官能基、聚合物',70],['燃燒分析求分子式',75],['金屬活性、氧化還原',60],['能源與環境情境題組',65]];
+$('#pbars').innerHTML=PB.map(([l,v],i)=>[T(l,EN.pb[i]),v]).map(([l,v])=>`<div class="barrow"><span>${l}</span><div class="bar" style="width:${v}%"></div><span class="n" style="text-align:right">${v}%</span></div>`).join('');
+const P=[
+{ch:4,src:'AI 預測',t:'預測題 1：阿斯匹靈的原子使用效率與產率',q:'柳酸 {C7H6O3}（138）與乙酐 {C4H6O3}（102）反應生成阿斯匹靈 {C9H8O4}（180）和乙酸（60）。取 2.76 g 柳酸與過量乙酐反應，得到 3.06 g 阿斯匹靈。<br>(a) 原子使用效率 (b) 產率',h:'原子使用效率只看反應式；產率才看實際產量。',s:'(a) 180 ÷ (180 + 60) × 100% = <b>75%</b>。<br>(b) 柳酸 2.76 ÷ 138 = 0.020 mol → 理論產量 0.020 × 180 = 3.60 g；3.06 ÷ 3.60 × 100% = <b>85%</b>。'},
+{ch:4,src:'AI 預測',t:'預測題 2：天平題',q:'托盤天平兩邊各放一杯等量的足量稀鹽酸，調到平衡。左杯加入 2.4 g 鎂，右杯要加入多少克鋁，反應完畢後天平仍然平衡？（Mg = 24、Al = 27）',h:'每邊增加的質量 = 加入的金屬 − 跑掉的 {H2}。',s:'左：Mg 0.10 mol → {H2} 0.10 mol = 0.20 g，淨增加 2.4 − 0.20 = 2.2 g。<br>右：加入 x g 鋁，2Al + 6HCl → 2{AlCl3} + 3{H2}，{H2} = (x/27) × 3/2 mol，質量 = x/9 g。<br>淨增加 x − x/9 = 8x/9 = 2.2 → x ≈ <b>2.48 g</b>。'},
+{ch:5,src:'AI 預測',t:'預測題 3：用燃燒熱算反應熱',q:'莫耳燃燒熱（kJ/mol）：乙烯 −1411、氫氣 −286、乙烷 −1560。求 {C2H4}(g) + {H2}(g) → {C2H6}(g) 的 ΔH。',h:'用燃燒熱時：ΔH = 反應物燃燒熱總和 − 產物燃燒熱總和。',s:'ΔH = [(−1411) + (−286)] − (−1560) = −1697 + 1560 = <b>−137 kJ</b>（放熱）。'},
+{ch:6,src:'AI 預測',t:'預測題 4：混合溶液的 pH',q:'25 °C 時，將 0.10 M HCl 50.0 mL 與 0.10 M {NaOH} 40.0 mL 混合，求混合後的 pH。（log 1.11 ≈ 0.045）',h:'先算哪一邊剩下，再除以總體積。',s:'{H^+} = 0.10 × 0.0500 = 5.0 × 10<sup>−3</sup> mol；{OH^-} = 0.10 × 0.0400 = 4.0 × 10<sup>−3</sup> mol。<br>剩 {H^+} 1.0 × 10<sup>−3</sup> mol，總體積 0.0900 L → [{H^+}] = 1.11 × 10<sup>−2</sup> M。<br>pH = 2 − 0.045 ≈ <b>1.95</b>。'},
+{ch:4,src:'AI 預測',t:'預測題 5：燃燒分析辨認物質',q:'某只含 C、H、O 的白色固體 1.80 g 完全燃燒，生成 1.08 g {H2O} 和 2.64 g {CO2}。已知其分子量為 180，寫出實驗式與分子式，並猜測它可能是什麼物質。',h:'和期末考第 11 題（聚乳酸）同一套步驟。',s:'H = 1.08 × 2/18 = 0.12 g；C = 2.64 × 12/44 = 0.72 g；O = 1.80 − 0.72 − 0.12 = 0.96 g。<br>C：H：O = 0.06：0.12：0.06 = 1：2：1 → 實驗式 <b>{CH2O}</b>。<br>180 ÷ 30 = 6 → 分子式 <b>{C6H12O6}</b>，可能是<b>葡萄糖</b>（或果糖）。'},
+{ch:2,src:'AI 預測',t:'預測題 6：拉塞福實驗與原子核密度',q:'(a) 寫出 α 散射實驗的兩個觀察結果和對應的結論。(b) 某原子核半徑約 7.0 × 10<sup>−13</sup> cm，質量數 201，估計原子核密度（g/cm³）。（1 個核子約 1.66 × 10<sup>−24</sup> g，V = 4/3 πr³，π 取 3.14）',h:'原子核質量 ≈ 質量數 × 1.66 × 10⁻²⁴ g。',s:'(a) 大多數 α 粒子直接穿透 → <b>原子內大部分是空的</b>；極少數大角度偏折或反彈 → <b>正電荷和幾乎全部質量集中在很小的原子核</b>。<br>(b) 質量 = 201 × 1.66 × 10<sup>−24</sup> = 3.34 × 10<sup>−22</sup> g。<br>體積 = 4/3 × 3.14 × (7.0 × 10<sup>−13</sup>)³ = 1.44 × 10<sup>−36</sup> cm³。<br>密度 = 3.34 × 10<sup>−22</sup> ÷ 1.44 × 10<sup>−36</sup> ≈ <b>2.3 × 10<sup>14</sup> g/cm³</b>。'}];
+$('#plist').innerHTML=P.map((q,i)=>wcard(lang==='en'?{...q,...EN.p[i]}:q,'p'+i)).join('');
+const CK=['會用 n = W/M = V/22.4 互換，並記得 25 °C 時莫耳體積是 24.5 L','能分清楚「產率」與「原子使用效率」','燃燒分析：過氯酸鎂吸水、NaOH 吸 CO₂，順序不能反','天平題：會算「加入金屬 − 跑掉的 H₂」','黑斯定律：生成熱是產物減反應物，燃燒熱是反應物減產物','能從電子排列推出週期與族，並比較原子、離子半徑','背熟酚酞、甲基橙、石蕊、溴瑞香草酚藍的變色範圍','知道強酸弱鹼鹽呈酸性、弱酸強鹼鹽呈鹼性','金屬活性順序背到 Au，會判斷置換先後','能畫 H₂O、NH₃、CO₂、CO、CH₃OH 的路易斯結構','認得醇、醚、酮、羧酸、酯、醯胺的官能基','分得出加成聚合物與縮合聚合物，知道油脂不是聚合物','會寫奧士華法三步反應式與生質酒精兩步反應式','知道 COD 為什麼大於 BOD，戴奧辛從哪裡來','手寫題：係數最簡整數、寫單位、名詞寫完整'];
+$('#cklist').innerHTML=CK.map((x,i)=>`<label class="ck"><input type="checkbox" data-c="${i}" ${ck[i]?'checked':''}><span>${T(x,EN.ck[i])}</span></label>`).join('')}
+let ck=store.get('ck',{});
+$('#cklist').addEventListener('change',e=>{const c=e.target.closest('[data-c]');if(!c)return;ck[c.dataset.c]=c.checked;store.set('ck',ck)});
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const box=b.closest('.qcard').querySelector('.'+b.dataset.t);box.classList.toggle('on');const on=box.classList.contains('on');b.textContent=b.dataset.t==='sol'?(on?T('收起詳解','Hide solution'):T('看詳解','Show solution')):(on?T('收起提示','Hide hint'):T('提示','Hint'))});
+document.addEventListener('input',e=>{const t=e.target.closest('[data-n]');if(!t)return;notes[t.dataset.n]=t.value;store.set('notes',notes)});
+
+/* ---------- tabs ---------- */
+const views=['chapters','radar','cards','mcq','written','predict'];
+function route(){let h=location.hash.slice(1);if(!views.includes(h))h=store.get('tab','chapters');views.forEach(v=>$('#v-'+v).classList.toggle('on',v===h));$$('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));store.set('tab',h)}
+window.addEventListener('hashchange',()=>{route();$('nav.tabs').scrollIntoView({block:'start'})});
+/* ---------- language & theme ---------- */
+function applyStatic(){$$('[data-en]').forEach(el=>{if(el.dataset.zh==null)el.dataset.zh=el.innerHTML;el.innerHTML=lang==='en'?el.dataset.en:el.dataset.zh});document.documentElement.lang=lang==='en'?'en':'zh-Hant';document.title=T('高中化學讀書站','Chemistry Study Hub');$('#langb').textContent=lang==='en'?'中文':'EN'}
+function renderAll(){applyStatic();sels();kopts();ptRender();pz?pshow():pidle();crender();rrender();krender();mrender();wrender();prender();themeLabel()}
+$('#langb').onclick=()=>{lang=lang==='en'?'zh':'en';store.set('lang',lang);renderAll()};
+const themeLabel=()=>{$('#themeb').textContent=isDark()?T('淺色','Light'):T('深色','Dark')};
+const setTheme=t=>{document.documentElement.dataset.theme=t;themeLabel();ptRender()};
+{const st=store.get('theme',null),cur=document.documentElement.dataset.theme;document.documentElement.dataset.theme=st||(cur==='dark'||cur==='light'?cur:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}
+$('#themeb').onclick=()=>{const t=isDark()?'light':'dark';store.set('theme',t);setTheme(t)};
+renderAll();route();
+}
+</script>
+</body>
+</html>
