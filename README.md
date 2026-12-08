@@ -10,8 +10,6 @@
 
 ## 線上瀏覽
 開啟 GitHub Pages：Settings → Pages → Source 選 `Deploy from a branch`，Branch 選 `main`／`/ (root)`。
-網站：https://starhuang-alt.github.io/study-sites-portfolio/（完成上述設定後）
-
 完成後網址為 `https://starhuang-alt.github.io/study-sites-portfolio/`。
 
 每個網站都是單一 HTML 檔，資料內嵌，直接用瀏覽器打開也能使用。
