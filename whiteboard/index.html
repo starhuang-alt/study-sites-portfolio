@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>白板解題室</title>
+<meta name="claude:search" content="白板解題室是一個 AI 白板家教：輸入問題、說出來或上傳講義照片，老師先寫備課筆記並用計算器驗算，再一步一步在白板上畫出算式、函數圖、力圖、電路與透鏡並語音講解，途中有確認小問題，可隨時舉手打斷發問。有主題講解、考前衝刺、作業提示三種模式，以及可審核編輯的課程包（x–t 圖、力圖、串聯電路等）。可用 Claude 或自備 Gemini 金鑰；淺灰底、白色大圓角卡片、青綠與橘色強調，可切換中英文與深淺色。也可稱為 AI whiteboard tutor、互動黑板。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Caveat:wght@500;700&family=LXGW+WenKai+TC&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eceff1,#121517);--card:light-dark(#fff,#1d2225);--ink:light-dark(#1f2428,#e7eaec);--mute:light-dark(#69737a,#9aa4ab);
+--line:light-dark(#e3e7ea,#2c3337);--soft:light-dark(#f4f6f7,#262c30);--teal:light-dark(#0e8f84,#3cc4b6);--teal-s:light-dark(#e1f4f1,#173a37);
+--orange:light-dark(#e57a14,#f5a04d);--orange-s:light-dark(#fdeedd,#3f2c19);--red:light-dark(#c8432f,#f07a66);--red-s:light-dark(#fbe5e1,#3d201b);
+--blue:light-dark(#2f6db5,#7fb0ec);
+--pill:light-dark(#2f3437,#e7eaec);--pill-ink:light-dark(#fff,#15181a);--shadow:0 10px 30px light-dark(rgba(30,40,50,.08),rgba(0,0,0,.35));
+--board:light-dark(#ffffff,#1b2326);--b-ink:light-dark(#23292d,#eef2f0);--dot:light-dark(#e6eaed,#263034)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px 60px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px 0}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--teal);display:grid;place-items:center}
+.brand b{font-size:20px;font-weight:900;display:block;line-height:1.1}.brand small{color:var(--mute);font-size:13px}
+nav{display:flex;gap:6px;background:var(--card);padding:6px;border-radius:999px;box-shadow:var(--shadow);flex-wrap:wrap}
+nav button,.tg button{border:0;background:none;color:var(--ink);font:inherit;font-size:15px;padding:9px 16px;border-radius:999px;cursor:pointer;min-height:40px}
+nav button[aria-selected=true]{background:var(--pill);color:var(--pill-ink);font-weight:700}
+.tg{display:flex;gap:6px}.tg button{background:var(--card);box-shadow:var(--shadow);font-weight:500;min-width:44px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:6px 0 8px;font-weight:900}
+.lead{color:var(--mute);margin:0 0 16px;max-width:70ch}
+h2{font-size:22px;margin:0 0 6px;font-weight:900}h3{font-size:17px;margin:0 0 6px}
+.card{background:var(--card);border-radius:26px;box-shadow:var(--shadow);padding:20px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 10px}
+.hidden{display:none!important}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.mode{text-align:left;border:2px solid transparent;background:var(--soft);border-radius:20px;padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink);min-height:44px}
+.mode b{display:block;font-size:16px;font-weight:900}.mode span{color:var(--mute);font-size:13px;display:block;line-height:1.4}
+.mode[aria-pressed=true]{border-color:var(--teal);background:var(--teal-s)}
+.mode:nth-child(2)[aria-pressed=true]{border-color:var(--orange);background:var(--orange-s)}
+.mode:nth-child(3)[aria-pressed=true]{border-color:var(--blue);background:var(--soft)}
+@media(max-width:620px){.modes{grid-template-columns:minmax(0,1fr)}.mode span{display:none}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+textarea,input[type=text],input[type=password],select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+select{width:auto;min-height:44px;padding-right:28px}
+textarea{min-height:84px;resize:vertical}
+.btn{border:0;border-radius:999px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;min-height:44px;background:var(--soft);color:var(--ink)}
+.btn.go{background:var(--teal);color:#fff}.btn.or{background:var(--orange);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.on{background:var(--red);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;min-height:36px}
+.chip:hover{border-color:var(--teal)}
+.att{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.att span{background:var(--soft);border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;display:inline-flex;align-items:center;gap:4px}
+.att button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:16px;min-width:28px;min-height:28px}
+.stage{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+.board{position:relative;background:var(--board);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;
+background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px);background-size:24px 24px}
+.board svg{display:block;width:100%;height:auto;aspect-ratio:5/3}
+.board text{font-family:Caveat,"LXGW WenKai TC","Noto Sans TC",cursive}
+.btitle{position:absolute;left:18px;top:12px;font-size:13px;color:var(--mute);background:var(--board);padding:2px 10px;border-radius:999px}
+.busy{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--board) 80%,transparent);font-weight:700;text-align:center;padding:20px}
+.busy i{display:block;width:42px;height:42px;margin:0 auto 10px;border-radius:50%;border:4px solid var(--teal-s);border-top-color:var(--teal);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+.draw{stroke-dasharray:1 1;stroke-dashoffset:1;animation:dr linear forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.wr{clip-path:inset(-30% 100% -30% -5%);animation:wr linear forwards}
+@keyframes wr{to{clip-path:inset(-30% -5% -30% -5%)}}
+.fade{opacity:0;animation:fd .35s ease forwards}
+@keyframes fd{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.draw,.wr,.fade{animation-duration:1ms!important;animation-delay:0ms!important}.busy i{animation:none}}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 4px}
+.ctrl .btn{padding:8px 14px}
+.cnt{font-weight:900;font-size:15px;margin-left:auto;color:var(--mute)}
+.say{font-size:17px;line-height:1.7;background:var(--soft);border-radius:18px;padding:14px 16px;margin:10px 0;min-height:80px;border-left:5px solid var(--teal)}
+.caps{position:relative;list-style:none;padding:0;margin:0;display:grid;gap:4px;max-height:300px;overflow:auto}
+.caps button{display:flex;gap:10px;width:100%;text-align:left;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;padding:6px 8px;border-radius:12px;cursor:pointer;line-height:1.45}
+.caps button b{flex:none;width:24px;height:24px;border-radius:8px;background:var(--soft);display:grid;place-items:center;font-size:12px;color:var(--ink)}
+.caps button.cur{background:var(--teal-s);color:var(--ink)}.caps button.cur b{background:var(--teal);color:#fff}
+.side{display:grid;gap:14px}
+.hintbox{background:var(--orange-s);border-radius:18px;padding:12px 14px;margin-bottom:10px}
+.hintbox small{display:block;font-weight:900;color:var(--orange)}
+.fb{background:var(--teal-s);border-radius:18px;padding:12px 14px;margin-bottom:10px}
+.err{color:var(--red)}
+.notes{margin:0;padding-left:20px}.notes li{margin:6px 0}
+.q{border-top:1px solid var(--line);padding:16px 0}
+.q:first-child{border-top:0}
+.q p{font-weight:700;margin:0 0 8px}
+.opt{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:14px;background:var(--soft);margin:6px 0;cursor:pointer;min-height:44px}
+.opt input{accent-color:var(--teal);width:18px;height:18px}
+.opt.ok{background:var(--teal-s);box-shadow:inset 0 0 0 2px var(--teal)}.opt.no{background:var(--red-s);box-shadow:inset 0 0 0 2px var(--red)}
+.why{font-size:14px;color:var(--mute);margin:6px 0 0}
+.score{font-size:40px;font-weight:900;line-height:1;color:var(--teal)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.hist{display:grid;gap:10px}
+.hist .item{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:18px;padding:12px 14px}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--teal-s);color:var(--teal);white-space:nowrap}
+.tag.exam{background:var(--orange-s);color:var(--orange)}.tag.hw{background:var(--soft);color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.steps3 .card{border-top:6px solid var(--teal)}.steps3 .card:nth-child(2){border-top-color:var(--orange)}.steps3 .card:nth-child(3){border-top-color:var(--blue)}
+.small{font-size:13px;color:var(--mute)}
+.board g.past{opacity:.42;transition:opacity .4s}
+.caps .aside b{background:var(--orange-s);color:var(--orange)}
+.caps .aside{padding-left:22px}
+.chk{background:var(--teal-s);border-radius:18px;padding:12px 14px;margin:10px 0}
+.chk small{display:block;font-weight:900;color:var(--teal)}
+.chk .opt{background:var(--card)}
+details.prep{background:var(--soft);border-radius:16px;padding:10px 14px;margin-top:10px;font-size:14px}
+details.prep summary{cursor:pointer;font-weight:700;min-height:28px}
+details.prep ul{margin:6px 0;padding-left:18px}
+.warn{font-size:13px;color:var(--mute);margin:8px 0 0}
+.warn b{color:var(--orange)}
+.btn.hand{background:var(--orange-s);color:var(--orange)}
+.ed{display:grid;gap:12px}
+.ed .st{background:var(--soft);border-radius:18px;padding:12px}
+.ed textarea.code{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:90px}
+.ed .st .row{justify-content:space-between}
+input[type=text],input[type=password]{min-height:44px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><div class="logo"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="3" y="4" width="20" height="14" rx="2"/><path d="M7 14l4-4 3 3 5-5M9 22l4-4 4 4"/></svg></div>
+    <div><b data-en="Board Tutor">白板解題室</b><small data-en="Watch every step drawn out">卡住了？畫給你看</small></div></div>
+  <nav role="tablist">
+    <button role="tab" data-tab="board" aria-selected="true" data-en="Board">白板課堂</button>
+    <button role="tab" data-tab="notes" aria-selected="false" data-en="Notes &amp; quiz">筆記測驗</button>
+    <button role="tab" data-tab="packs" aria-selected="false" data-en="Lesson packs">課程包</button>
+    <button role="tab" data-tab="hist" aria-selected="false" data-en="History">上課紀錄</button>
+    <button role="tab" data-tab="guide" aria-selected="false" data-en="How it works">使用說明</button>
+  </nav>
+  <div class="tg"><button id="langBtn" aria-label="Language">EN</button><button id="themeBtn" aria-label="Theme">☾</button></div>
+</header>
+
+<section id="tab-board">
+  <h1 data-en="Stuck? Watch it drawn out.">卡住了？讓老師畫給你看。</h1>
+  <p class="lead" data-en="Type a question, say it out loud, or upload a worksheet photo. The tutor explains and draws each step on the board.">打字、用說的，或上傳學習單照片。老師會一邊講解，一邊把每個步驟畫在白板上。</p>
+  <div class="card">
+    <div class="modes" id="modes">
+      <button class="mode" data-m="topic" aria-pressed="true"><b data-en="Topic">主題講解</b><span data-en="Graphs, diagrams and comparisons until it clicks">用圖形、示意圖、對照表講到懂</span></button>
+      <button class="mode" data-m="exam" aria-pressed="false"><b data-en="Exam prep">考前衝刺</b><span data-en="Key points, common traps, then a quick quiz">整理重點、標出陷阱，最後小測驗</span></button>
+      <button class="mode" data-m="hw" aria-pressed="false"><b data-en="Homework">作業提示</b><span data-en="One hint at a time, never just the answer">一次一個提示，不直接給答案</span></button>
+    </div>
+    <textarea id="q" data-ph="例如：為什麼借方記資產增加？" data-ph-en="e.g. Why does a debit increase assets?" placeholder="例如：為什麼借方記資產增加？"></textarea>
+    <div class="row" style="margin-top:10px">
+      <select id="subj" aria-label="Subject"></select>
+      <select id="llang" aria-label="Lesson language"></select>
+      <button class="btn" id="attBtn" data-en="+ File / photo">＋ 檔案／照片</button>
+      <button class="btn hidden" id="micBtn" data-en="● Speak">● 用說的</button>
+      <input type="file" id="fIn" class="hidden" multiple accept="image/*,.pdf,.txt,.md,.csv">
+      <button class="btn go" id="goBtn" style="margin-left:auto" data-en="Start lesson">開始上課</button>
+    </div>
+    <div class="att" id="att"></div>
+    <p class="warn" data-en="&lt;b&gt;Before you snap a photo:&lt;/b&gt; cover names, student numbers and grades. Photos are used for this lesson only and are never saved."><b>拍照前：</b>請遮住姓名、學號、成績。照片只用在這一堂課，不會保存。</p>
+    <div class="chips" id="ex"></div>
+    <details class="prep" id="aiSet"><summary><span data-en="AI settings">AI 設定</span> · <span id="aiNow"></span></summary>
+      <div class="row" style="margin-top:8px">
+        <label for="eng" style="margin:0" data-en="AI engine">AI 引擎</label>
+        <select id="eng"><option value="auto"></option><option value="claude">Claude</option><option value="gemini">Gemini</option></select>
+        <label for="gmodel" style="margin:0" data-en="Gemini model">Gemini 模型</label>
+        <select id="gmodel"><option>gemini-flash-latest</option><option>gemini-3.8-flash</option><option>gemini-3.6-flash</option><option>gemini-3.5-flash-lite</option></select>
+      </div>
+      <label for="gkey" data-en="Your Gemini API key (stored only in this browser)">你的 Gemini API 金鑰（只存在這個瀏覽器）</label>
+      <div class="row"><input type="password" id="gkey" autocomplete="off" style="flex:1;min-width:200px;width:auto" placeholder="AIza…"><button class="btn go" id="gSave" data-en="Save &amp; test">儲存並測試</button><button class="btn" id="gClear" data-en="Clear key">清除金鑰</button></div>
+      <p class="small" id="aiStat"></p>
+      <b data-en="How to get a free Gemini API key">怎麼申請免費的 Gemini 金鑰</b>
+      <ol class="notes">
+        <li data-en="Sign in at aistudio.google.com (Google AI Studio) with your Google account.">用 Google 帳號登入 <a href="https://aistudio.google.com/apikey">aistudio.google.com</a>（Google AI Studio）。</li>
+        <li data-en="Click “Get API key”, then “Create API key”.">點「Get API key」，再按「Create API key」。</li>
+        <li data-en="Copy the key (it starts with AIza), paste it above and press Save &amp; test.">複製金鑰（AIza 開頭），貼到上面按「儲存並測試」。</li>
+        <li data-en="Keep it to yourself. On a shared computer, press Clear key when you finish.">金鑰不要給別人；用公用電腦時，下課前按「清除金鑰」。</li>
+      </ol>
+      <p class="warn" data-en="&lt;b&gt;Note:&lt;/b&gt; Google AI Studio is for users 18 and over, and school Workspace accounts may have it turned off by the admin. The key goes only from this browser to Google. Lesson packs work without any key."><b>注意：</b>Google AI Studio 限 18 歲以上使用，學校 Workspace 帳號也可能被管理員關閉。金鑰只會從這個瀏覽器直接送到 Google。不需要金鑰也能播放課程包。</p>
+    </details>
+  </div>
+
+  <div class="stage">
+    <div>
+      <div class="board" id="boardBox">
+                <svg id="svg" viewBox="0 0 1000 600" role="img" aria-label="whiteboard"></svg>
+        <div class="busy hidden" id="busy"><div><i></i><span id="busyTx"></span></div></div>
+      </div>
+      <div class="ctrl">
+        <button class="btn" id="prevBtn" aria-label="Previous step">◀</button>
+        <button class="btn go" id="playBtn" data-en="▶ Play">▶ 播放</button>
+        <button class="btn" id="nextBtn" aria-label="Next step">▶︎|</button>
+        <button class="btn hidden" id="voiceBtn"></button>
+        <button class="btn hand" id="handBtn" data-en="✋ Interrupt">✋ 舉手發問</button>
+        <button class="btn" id="redoBtn" data-en="Redraw">重畫</button>
+        <span class="cnt" id="cnt"></span>
+      </div>
+      <p class="small" id="sampleNote"></p>
+      <p class="warn" data-en="AI can make mistakes. Numbers are checked by the page’s calculator, but confirm key ideas with your textbook or teacher.">AI 可能出錯。數字會先用程式驗算，但重要觀念仍請回課本或問老師確認。</p>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h3 id="lTitle"></h3>
+        <div class="say" id="say"></div>
+        <div id="chk"></div>
+        <ul class="caps" id="caps"></ul>
+        <details class="prep" id="prepBox"><summary data-en="Tutor’s prep notes">老師備課筆記</summary><div id="prep"></div></details>
+      </div>
+      <div class="card" id="fuCard">
+        <div id="hwBox"></div>
+        <h3 id="fuH"></h3>
+        <textarea id="fu" style="min-height:64px"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="btn go" id="fuBtn" data-en="Send">送出</button>
+          <button class="btn hidden" id="mic2Btn" data-en="● Speak">● 用說的</button>
+          <button class="btn hidden" id="hintBtn" data-en="Another hint">再給一個提示</button>
+          <button class="btn hidden" id="solBtn" data-en="Show full solution">看完整解答</button>
+          <button class="btn" id="toQuiz" data-en="Notes &amp; quiz →">筆記測驗 →</button>
+        </div>
+        <p class="small err" id="fuErr"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tab-notes" class="hidden">
+  <div class="grid">
+    <div class="card"><h2 data-en="Lesson notes">本課筆記</h2><p class="hint" id="nTitle"></p><ul class="notes" id="notes"></ul>
+      <div class="row" style="margin-top:12px"><button class="btn" id="copyBtn" data-en="Copy notes">複製筆記</button><span class="small" id="copyMsg"></span></div></div>
+    <div class="card"><h2 data-en="Quick quiz">小測驗</h2><p class="hint" data-en="Answer all, then check. Missed questions can be re-taught on the board.">全部作答後對答案；答錯的題目可以請老師用白板重講。</p>
+      <div id="quiz"></div>
+      <div class="row" style="margin-top:8px"><button class="btn go" id="checkBtn" data-en="Check answers">對答案</button><button class="btn or hidden" id="reteachBtn" data-en="Re-teach missed on the board">用白板重講錯題</button><button class="btn" id="moreQ" data-en="More questions">再出幾題</button></div>
+      <div id="qRes" style="margin-top:10px"></div></div>
+  </div>
+</section>
+
+<section id="tab-packs" class="hidden">
+  <div class="grid">
+    <div class="card"><h2 data-en="Lesson packs">課程包</h2><p class="hint" data-en="Reviewed lessons that play the same way every time: script, board and check questions are fixed, and AI is only called when a student asks something. Built-in packs are visible to everyone who opens this page; your own packs stay in this browser.">審核過、每次播放都一樣的課程：講稿、板書、確認題都固定，學生提問時才呼叫 AI。內建課程包所有開這頁的人都看得到；你自己存的課程包只在這個瀏覽器。</p><div class="hist" id="packs"></div></div>
+    <div class="card"><h2 data-en="Import a pack">匯入課程包</h2><p class="hint" data-en="Paste a pack’s JSON (from Copy JSON) to open it.">貼上課程包 JSON（從「複製 JSON」來的）即可開啟。</p>
+      <textarea id="impTx" class="code" style="min-height:120px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn go" id="impBtn" data-en="Import and open">匯入並開啟</button><span class="small" id="impMsg"></span></div></div>
+  </div>
+  <div class="card" style="margin-top:18px"><h2 data-en="Review and edit the current lesson">審核與修改目前課程</h2>
+    <p class="hint" data-en="Fix the script or board commands of any AI lesson, preview a step, then save it as a pack. Board commands use the same JSON as the AI (see How it works).">修正任何 AI 課程的講稿或板書指令，可預覽單一步驟，再存成課程包。板書指令格式和 AI 用的一樣（見使用說明）。</p>
+    <label for="edTitle" data-en="Title">標題</label><input type="text" id="edTitle">
+    <div class="ed" id="ed" style="margin-top:12px"></div>
+    <div class="row" style="margin-top:12px"><button class="btn go" id="edSave" data-en="Save as pack">存成課程包</button><button class="btn" id="edCopy" data-en="Copy JSON">複製 JSON</button><span class="small" id="edMsg"></span></div>
+  </div>
+</section>
+
+<section id="tab-hist" class="hidden">
+  <div class="card"><h2 data-en="Lesson history">上課紀錄</h2><p class="hint" data-en="Saved in this browser only. Open any lesson to replay the board.">只存在這個瀏覽器。點開任何一課可以重播白板。</p><div class="hist" id="hist"></div></div>
+</section>
+
+<section id="tab-guide" class="hidden">
+  <h2 data-en="Three ways to learn" style="margin:6px 0 12px">三種上課方式</h2>
+  <div class="steps3">
+    <div class="card"><h3 data-en="Topic">主題講解</h3><p data-en="Ask about any idea. The tutor builds it up on the board step by step, with computed graphs, diagrams and side-by-side comparisons, then leaves notes and a three-question quiz.">問任何觀念，老師在白板上一步一步建構：圖形由程式實際計算繪出、示意圖、左右對照，最後留下筆記和三題小測驗。</p></div>
+    <div class="card"><h3 data-en="Exam prep">考前衝刺</h3><p data-en="Upload a study guide, worksheet photo or PDF. The tutor walks the key points, flags common traps in red, and ends with a five-question quiz. Missed questions get re-taught.">上傳講義、學習單照片或 PDF。老師走過重點、用紅字標出常見陷阱，最後出五題測驗，答錯的再重講一次。</p></div>
+    <div class="card"><h3 data-en="Homework">作業提示</h3><p data-en="Submit a problem. The tutor sets it up on the board and asks one guiding question at a time. Type your next step; it checks you and draws it. The full answer only comes if you ask.">送出一題作業，老師先把題目整理上白板，然後一次只問一個引導問題。你寫下一步，老師檢查並畫上去；完整解答要你按了才會出現。</p></div>
+  </div>
+  <div class="grid" style="margin-top:18px">
+    <div class="card"><h3 data-en="What you can give it">可以給老師什麼</h3><ul class="notes">
+      <li data-en="Typed questions, or speak with the mic button (Chrome and the Claude desktop app)">打字提問，或按「用說的」直接講（Chrome 與 Claude 桌面版）</li>
+      <li data-en="Photos of homework or notes (up to 6)">作業或筆記照片（最多 6 張）</li>
+      <li data-en="PDF (text plus first 4 pages as images), .txt, .md">PDF（文字＋前 4 頁影像）、.txt、.md</li>
+      <li data-en="Lesson language: Traditional or Simplified Chinese, English, Chinese explanation with English board, Japanese, Korean, Spanish">上課語言：繁中、簡中、英文、中文講解＋英文板書、日、韓、西班牙文</li></ul></div>
+    <div class="card"><h3 data-en="Good to know">注意事項</h3><ul class="notes">
+      <li data-en="AI can still make mistakes. Check important facts with your teacher or textbook.">AI 仍可能出錯，重要內容請對照課本或問老師。</li>
+      <li data-en="Voice playback uses a Claude voice when available; otherwise read the captions.">有語音時會用 Claude 的聲音唸旁白；沒有時請看字幕。</li>
+      <li data-en="Lessons and quiz answers stay in this browser. Nothing is shared with other viewers.">課程與作答只存在你的瀏覽器，不會給其他人看到。</li>
+      <li data-en="Accounting lessons follow the class rule: show the formula and label net income or net loss.">會計題目沿用老師規則：計算要列算式，並標明 net income／net loss。</li></ul></div>
+  </div>
+  <h2 data-en="How the tutor works" style="margin:22px 0 12px">老師怎麼運作</h2>
+  <div class="steps3">
+    <div class="card"><h3 data-en="1 · Prep first">1．先備課</h3><p data-en="Before speaking, the AI writes private prep notes: the correct solution, common mistakes and the teaching order. Every number is checked with the page’s calculator tool first.">開口前，AI 先寫備課筆記：正確解法、常見錯誤、講解順序。所有數字都先用頁面內建計算器驗算。</p></div>
+    <div class="card"><h3 data-en="2 · Draw with commands">2．用指令畫圖</h3><p data-en="The AI never paints freehand. It sends structured commands (axes, formula curves, forces, angles, circuit parts, lenses, waves, particles, tables) and the page draws them exactly.">AI 不自由塗鴉，而是送出結構化指令（座標軸、公式曲線、力、角度、電路元件、透鏡、波形、粒子、表格），由頁面精確畫出。</p></div>
+    <div class="card"><h3 data-en="3 · Ask, don’t tell">3．問學生，不直接給</h3><p data-en="Check questions pause the lesson, homework gives one hint at a time, ✋ lets you interrupt anytime, and every lesson ends with a quiz.">確認小問題會暫停課程、作業一次只給一個提示、隨時可以按 ✋ 打斷發問，每課最後有小測驗。</p></div>
+  </div>
+  <div class="grid" style="margin-top:18px">
+    <div class="card"><h3 data-en="Safety and privacy">安全與隱私</h3><ul class="notes">
+      <li data-en="No names, photos or grades are collected. Lesson history keeps text only; photos are dropped after the lesson starts.">不收集姓名、照片或成績。上課紀錄只存文字，照片在開始上課後就丟棄。</li>
+      <li data-en="Cover personal details before uploading a photo.">上傳照片前請先遮住個人資料。</li>
+      <li data-en="Students under 13 should use this with a parent’s or teacher’s permission.">未滿 13 歲的學生請在家長或老師同意下使用。</li>
+      <li data-en="The AI is Claude, through your own claude.ai sign-in; the page holds no API key.">AI 由 Claude 提供，使用你自己的 claude.ai 登入，頁面沒有存放任何 API 金鑰。</li></ul></div>
+    <div class="card"><h3 data-en="Board commands">板書指令</h3><p class="small" style="margin:0" data-en="text · line (arrow, dash) · rect · circle · poly / wire · axes · plot (formula) · point · force · angle · mark (highlight) · battery · resistor · bulb · switch · ammeter · voltmeter · lens (convex / concave) · wave · dots (particles) · table · clear">text 文字・line 直線（箭頭、虛線）・rect 矩形・circle 圓・poly／wire 折線、導線・axes 座標軸・plot 公式曲線・point 點・force 力箭頭・angle 角度・mark 重點圈選・battery 電池・resistor 電阻・bulb 燈泡・switch 開關・ammeter 安培計・voltmeter 伏特計・lens 凸／凹透鏡・wave 波形・dots 粒子・table 表格・clear 清板</p></div>
+  </div>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
+const arr=v=>Array.isArray(v)?v:[];
+const num=(v,d=0)=>Number.isFinite(+v)?+v:d;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let lang=store.get('wb-lang')||'zh';
+const L=(zh,en)=>lang==='zh'?zh:en;
+const T=v=>v&&typeof v==='object'&&!Array.isArray(v)?(v[lang]??v.zh??''):String(v??'');
+
+/* ---------- theme ---------- */
+const root=document.documentElement;
+let theme=store.get('wb-theme')||'';
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+function applyTheme(){if(theme)root.dataset.theme=theme;
+  const dark=isDark();$('#themeBtn').textContent=dark?'☀':'☾'}
+$('#themeBtn').onclick=()=>{theme=isDark()?'light':'dark';store.set('wb-theme',theme);applyTheme()};
+applyTheme();
+
+/* ---------- options ---------- */
+const SUBJ=[['general','一般','General',''],
+ ['acct','會計學(一)','Accounting I','Accounting (Financial Accounting with IFRS). For any calculation, write the formula first, then the numbers, and label the result clearly as Net income or Net loss where relevant. Debit side in teal, credit side in orange. Keep key accounting terms in English with Chinese in brackets when teaching in Chinese.'],
+ ['chem','高中化學','Chemistry','Senior-high chemistry. Show units and significant figures; balance equations explicitly.'],
+ ['bio','生物','Biology','Biology. Use labelled diagrams; give key terms in English with Chinese where teaching in Chinese.'],
+ ['sci','國中自然','Junior-high science','Taiwan junior-high science (會考 level). Keep it concrete with everyday examples.'],
+ ['math','數學','Math','Math. Show every algebra step on its own line.'],
+ ['phys','物理','Physics','Physics. Draw diagrams with labelled vectors; keep units on every number.'],
+ ['other','其他','Other','']];
+const LANGS=[['zh-TW','繁體中文','Traditional Chinese','Traditional Chinese (Taiwan)','zh-TW'],
+ ['zhen','中文講解＋英文板書','Chinese talk, English board','narration ("say") in Traditional Chinese; everything written on the board, notes and quiz in English','zh-TW'],
+ ['en','English','English','English','en'],
+ ['zh-CN','简体中文','Simplified Chinese','Simplified Chinese','zh-CN'],
+ ['ja','日本語','Japanese','Japanese','ja'],['ko','한국어','Korean','Korean','ko'],['es','Español','Spanish','Spanish','es']];
+const EX={topic:[['為什麼借方記資產增加？','Why does a debit increase assets?'],['畫出拋體運動的高度和時間關係','Graph height vs time for a ball thrown up'],['光合作用和呼吸作用的差別','Photosynthesis vs respiration'],['什麼是莫耳？','What is a mole?']],
+ exam:[['幫我複習上傳的講義重點','Review the key points of my uploaded notes'],['會計 CH3 調整分錄常見陷阱','Common traps in Ch.3 adjusting entries'],['酸鹼中和考前重點','Acid–base neutralisation, exam key points']],
+ hw:[['解 2x + 5 = 17','Solve 2x + 5 = 17'],['公司收到現金 $3,000 預收服務收入，要怎麼記？','A company receives $3,000 cash in advance for services. Journal entry?'],['0.5 莫耳的水是幾克？','How many grams is 0.5 mol of water?']]};
+
+/* ---------- state ---------- */
+let mode='topic',lesson=null,cur=-1,playing=false,playTok=0,voiceOn=store.get('wb-voice')!=='0';
+let hist=[];try{hist=JSON.parse(store.get('wb-hist')||'[]')}catch(e){hist=[]}
+const atts=[];
+
+/* ---------- sample lessons ---------- */
+const SAMPLES=[{sample:true,mode:'topic',lang:'auto',title:{zh:'往上丟的球：何時最高、何時落地？',en:'A ball thrown up: peak and landing'},
+ steps:[
+ {say:{zh:'一顆球以每秒 20 公尺的速度往上丟。它什麼時候最高？什麼時候落地？我們把高度畫出來看。',en:'A ball is thrown straight up at 20 m/s. When is it highest, and when does it land? Let’s draw its height.'},
+  board:[{t:'text',x:40,y:70,s:'Ball thrown up, v₀ = 20 m/s',size:36},{t:'text',x:40,y:115,s:'g = 9.8 m/s²',size:28,c:'mute'}]},
+ {say:{zh:'高度公式是 h 等於 v₀ 乘 t 減二分之一 g t 平方。代入數字，就是 20t 減 4.9t²。',en:'Height is h = v₀t − ½gt². Put in the numbers: h = 20t − 4.9t².'},
+  board:[{t:'text',x:40,y:190,s:'h(t) = v₀t − ½gt²',size:34,c:'teal'},{t:'text',x:40,y:240,s:'h(t) = 20t − 4.9t²',size:32}]},
+ {say:{zh:'把這個式子畫成圖：橫軸是時間，縱軸是高度。你看，它是一條開口向下的拋物線。',en:'Now graph it: time across, height up. It’s a parabola that opens downward.'},
+  board:[{t:'axes',x:540,y:50,w:420,h:330,xr:[0,5],yr:[0,24],xl:'t (s)',yl:'h (m)'},{t:'plot',f:'20x-4.9x^2',from:0,to:4.082,c:'teal'}]},
+ {say:{zh:'最高點時速度剛好是零，所以 t 等於 v₀ 除以 g，大約 2.04 秒，高度大約 20.4 公尺。',en:'At the top the speed is zero, so t = v₀/g ≈ 2.04 s, and the height is about 20.4 m.'},
+  board:[{t:'point',px:2.04,py:20.41,label:'peak ≈ 20.4 m',c:'orange'},{t:'line',px1:2.04,py1:0,px2:2.04,py2:20.41,c:'orange',dash:true},{t:'text',x:40,y:310,s:'Peak: v = 0',size:30},{t:'text',x:40,y:355,s:'t = v₀ / g ≈ 2.04 s',size:30,c:'orange'}]},
+ {say:{zh:'落地時高度是零。把 t 提出來：t 乘以 20 減 4.9t 等於零，所以 t 是 0 或大約 4.08 秒。',en:'It lands when h = 0. Factor out t: t(20 − 4.9t) = 0, so t = 0 or t ≈ 4.08 s.'},
+  board:[{t:'point',px:4.08,py:0,label:'lands 4.08 s',c:'red'},{t:'text',x:40,y:425,s:'Land: h = 0',size:30},{t:'text',x:40,y:470,s:'t(20 − 4.9t) = 0',size:30},{t:'text',x:40,y:515,s:'t = 0  or  t ≈ 4.08 s',size:30,c:'red'}]},
+ {say:{zh:'重點來了：上升 2.04 秒，下降也是 2.04 秒。沒有空氣阻力時，上去和下來的時間一樣。',en:'Here’s the aha: 2.04 s up and 2.04 s down. Without air resistance, the trip up and the trip down take the same time.'},
+  board:[{t:'rect',x:540,y:440,w:420,h:110,c:'orange'},{t:'text',x:750,y:487,s:'up time = down time',size:32,c:'orange',a:'middle'},{t:'text',x:750,y:530,s:'2.04 s + 2.04 s = 4.08 s',size:28,a:'middle'}]}],
+ notes:[{zh:'鉛直上拋：h = v₀t − ½gt²，圖形是開口向下的拋物線。',en:'Thrown up: h = v₀t − ½gt², a downward-opening parabola.'},{zh:'最高點速度為 0：t = v₀/g。',en:'At the peak the velocity is 0: t = v₀/g.'},{zh:'落地 h = 0，提出 t 解出兩個根，取正的非零解。',en:'Landing: set h = 0, factor out t, take the non-zero root.'},{zh:'無空氣阻力時，上升時間 = 下降時間。',en:'Without air resistance, time up = time down.'}],
+ quiz:[{q:{zh:'以 10 m/s 往上丟（g = 10 m/s²），幾秒到最高點？',en:'Thrown up at 10 m/s (g = 10 m/s²). When is the peak?'},options:['0.5 s','1 s','2 s','10 s'],answer:1,why:{zh:'t = v₀/g = 10/10 = 1 s。',en:'t = v₀/g = 10/10 = 1 s.'}},
+  {q:{zh:'承上題，球幾秒後回到手中？',en:'Same ball: when does it come back down?'},options:['1 s','1.5 s','2 s','4 s'],answer:2,why:{zh:'上升 1 秒、下降 1 秒，共 2 秒。',en:'1 s up plus 1 s down = 2 s.'}},
+  {q:{zh:'最高點時，球的速度是？',en:'At the peak, the ball’s velocity is…'},options:[{zh:'最大',en:'Largest'},{zh:'等於 g',en:'Equal to g'},{zh:'零',en:'Zero'},{zh:'等於 v₀',en:'Equal to v₀'}],answer:2,why:{zh:'最高點瞬間速度為零，但加速度仍是 g。',en:'Velocity is zero for an instant, but acceleration is still g.'}}]},
+ {sample:true,mode:'topic',lang:'auto',subject:'acct',title:{zh:'用現金買用品：T 字帳借貸',en:'Paying cash for supplies: T-accounts'},
+ steps:[
+ {say:{zh:'公司用現金 500 元買辦公用品。這筆交易影響哪兩個帳戶？',en:'A company pays $500 cash for supplies. Which two accounts change?'},board:[{t:'text',x:500,y:70,s:'Paid $500 cash for supplies',size:38,a:'middle'}]},
+ {say:{zh:'先畫兩個 T 字帳：左邊是 Supplies 用品，右邊是 Cash 現金。T 的左邊叫借方 Dr，右邊叫貸方 Cr。',en:'Draw two T-accounts: Supplies on the left, Cash on the right. The left side of a T is debit (Dr), the right side is credit (Cr).'},
+  board:[{t:'text',x:255,y:150,s:'Supplies',size:32,a:'middle'},{t:'line',x1:80,y1:170,x2:430,y2:170},{t:'line',x1:255,y1:170,x2:255,y2:370},
+   {t:'text',x:745,y:150,s:'Cash',size:32,a:'middle'},{t:'line',x1:570,y1:170,x2:920,y2:170},{t:'line',x1:745,y1:170,x2:745,y2:370},
+   {t:'text',x:100,y:205,s:'Dr',size:24,c:'teal'},{t:'text',x:410,y:205,s:'Cr',size:24,c:'orange',a:'end'},{t:'text',x:590,y:205,s:'Dr',size:24,c:'teal'},{t:'text',x:900,y:205,s:'Cr',size:24,c:'orange',a:'end'}]},
+ {say:{zh:'用品是資產，增加了。資產增加記在借方，所以 Supplies 借方寫 500。',en:'Supplies is an asset and it went up. Assets increase on the debit side, so write 500 on the Supplies debit side.'},
+  board:[{t:'text',x:170,y:270,s:'500',size:36,c:'teal',a:'middle'},{t:'text',x:255,y:410,s:'asset ↑ → debit',size:26,c:'teal',a:'middle'}]},
+ {say:{zh:'現金也是資產，但減少了。資產減少記貸方，所以 Cash 貸方寫 500。',en:'Cash is also an asset, but it went down. Assets decrease on the credit side, so write 500 on the Cash credit side.'},
+  board:[{t:'text',x:830,y:270,s:'500',size:36,c:'orange',a:'middle'},{t:'text',x:745,y:410,s:'asset ↓ → credit',size:26,c:'orange',a:'middle'}]},
+ {say:{zh:'寫成分錄：借 Supplies 500，貸 Cash 500。借貸金額相等，會計恆等式依然平衡，這筆交易沒有影響 net income。',en:'As a journal entry: Dr Supplies 500, Cr Cash 500. Debits equal credits, the equation still balances, and net income is not affected.'},
+  board:[{t:'rect',x:240,y:455,w:520,h:120,c:'mute'},{t:'text',x:280,y:503,s:'Dr  Supplies      500',size:32,c:'teal'},{t:'text',x:330,y:550,s:'Cr  Cash             500',size:32,c:'orange'}]}],
+ notes:[{zh:'T 字帳：左借（Dr）右貸（Cr）。',en:'T-account: debit (Dr) left, credit (Cr) right.'},{zh:'資產增加記借方、減少記貸方。',en:'Assets increase with a debit, decrease with a credit.'},{zh:'每筆分錄借方合計 = 貸方合計。',en:'Every entry: total debits = total credits.'},{zh:'以現金買用品是資產互換，不影響 net income。',en:'Buying supplies with cash swaps one asset for another; no effect on net income.'}],
+ quiz:[{q:{zh:'公司以現金 800 元買設備，借方是哪個帳戶？',en:'A company buys equipment for $800 cash. Which account is debited?'},options:['Cash','Equipment','Revenue','Accounts Payable'],answer:1,why:{zh:'設備（資產）增加記借方。',en:'Equipment (an asset) increases, so it is debited.'}},
+  {q:{zh:'資產減少時記在？',en:'A decrease in an asset is recorded as a…'},options:[{zh:'借方',en:'Debit'},{zh:'貸方',en:'Credit'},{zh:'都可以',en:'Either'},{zh:'不用記',en:'Not recorded'}],answer:1,why:{zh:'資產的正常餘額在借方，減少就記貸方。',en:'Assets have a debit normal balance, so decreases are credits.'}},
+  {q:{zh:'用現金買用品，對 net income 的影響是？',en:'Buying supplies with cash affects net income by…'},options:[{zh:'增加',en:'Increasing it'},{zh:'減少',en:'Decreasing it'},{zh:'沒有影響',en:'No effect'},{zh:'看金額',en:'Depends on the amount'}],answer:2,why:{zh:'只是資產換資產；用品之後用掉時才會變成費用。',en:'It is an asset swap; it becomes an expense only when the supplies are used up.'}}]},
+ {sample:true,mode:'topic',lang:'auto',subject:'sci',title:{zh:'x–t 圖：斜率就是速度',en:'x–t graphs: slope is velocity'},
+ steps:[
+ {say:{zh:'一台玩具車每秒記錄一次位置，我們先把數據排成表格。',en:'A toy car’s position is recorded every second. Let’s put the data in a table first.'},
+  board:[{t:'text',x:40,y:70,s:'x–t graph: slope = velocity',size:34},{t:'table',x:40,y:110,cw:[110,56,56,56,56,56],rh:42,rows:[['t (s)','0','1','2','3','4'],['x (m)','0','2','4','6','8']]}]},
+ {say:{zh:'把每一組數據點到圖上，連起來是一條直線。',en:'Plot each pair on the graph. They line up into a straight line.'},
+  board:[{t:'axes',x:540,y:50,w:420,h:330,xr:[0,5],yr:[0,10],xl:'t (s)',yl:'x (m)'},{t:'point',px:1,py:2,c:'blue'},{t:'point',px:2,py:4,c:'blue'},{t:'point',px:3,py:6,c:'blue'},{t:'point',px:4,py:8,c:'blue'},{t:'plot',f:'2x',from:0,to:4.5,c:'teal',label:'2 m/s'}],
+  check:{q:{zh:'猜猜看：這條線每過 1 秒，x 增加多少？',en:'Guess: for every 1 s, how much does x go up?'},options:['1 m','2 m','4 m','8 m'],answer:1,why:{zh:'表格每格 t 加 1，x 加 2，所以是 2 m。',en:'Each time t goes up by 1, x goes up by 2, so 2 m.'}}},
+ {say:{zh:'用斜率三角形算：Δx 除以 Δt，等於 6 減 2 除以 3 減 1，就是每秒 2 公尺，這正是車的速度。',en:'Use a slope triangle: Δx over Δt is (6 − 2) over (3 − 1), which is 2 m/s, exactly the car’s velocity.'},
+  board:[{t:'line',px1:1,py1:2,px2:3,py2:2,c:'orange'},{t:'line',px1:3,py1:2,px2:3,py2:6,c:'orange'},{t:'text',x:708,y:345,s:'Δt = 2 s',size:24,c:'orange',a:'middle'},{t:'text',x:802,y:252,s:'Δx = 4 m',size:24,c:'orange'},
+   {t:'text',x:40,y:270,s:'slope = Δx / Δt',size:30,c:'teal'},{t:'text',x:40,y:315,s:'= (6 − 2) / (3 − 1)',size:30},{t:'text',x:40,y:360,s:'= 2 m/s',size:30,c:'orange'}]},
+ {say:{zh:'另一台車每秒只走 1 公尺，線就比較平。線越陡代表越快，水平線代表靜止。',en:'Another car moves only 1 m each second, so its line is flatter. Steeper means faster; a flat line means at rest.'},
+  board:[{t:'plot',f:'x',from:0,to:5,c:'blue',label:'1 m/s'},{t:'text',x:40,y:430,s:'steeper line = faster',size:28,c:'orange'},{t:'text',x:40,y:472,s:'flat line = at rest',size:28,c:'mute'}],
+  check:{q:{zh:'x–t 圖是一條水平線，物體在做什麼？',en:'An x–t graph is a flat line. What is the object doing?'},options:[{zh:'等速前進',en:'Moving steadily'},{zh:'靜止',en:'At rest'},{zh:'加速',en:'Speeding up'}],answer:1,why:{zh:'時間在走，位置不變，所以靜止。',en:'Time passes but position stays the same, so it is at rest.'}}},
+ {say:{zh:'記住一句話：x–t 圖的斜率就是速度。',en:'One line to remember: the slope of an x–t graph is the velocity.'},
+  board:[{t:'rect',x:40,y:500,w:440,h:70,c:'orange'},{t:'text',x:260,y:546,s:'x–t slope = velocity',size:32,c:'orange',a:'middle'}]}],
+ notes:[{zh:'x–t 圖的斜率 = Δx / Δt = 速度。',en:'Slope of x–t = Δx / Δt = velocity.'},{zh:'直線代表等速度；越陡越快。',en:'A straight line means constant velocity; steeper is faster.'},{zh:'水平線代表靜止（速度 0）。',en:'A flat line means at rest (velocity 0).'},{zh:'算斜率要用線上兩點，單位是 m/s。',en:'Use two points on the line; the unit is m/s.'}],
+ quiz:[{q:{zh:'x–t 圖經過 (0, 0) 和 (5, 15)，速度是？',en:'An x–t line passes (0, 0) and (5, 15). The velocity is…'},options:['3 m/s','5 m/s','15 m/s','75 m/s'],answer:0,why:{zh:'15 ÷ 5 = 3 m/s。',en:'15 ÷ 5 = 3 m/s.'}},
+  {q:{zh:'兩條 x–t 直線，A 比 B 陡，哪台比較快？',en:'Two x–t lines: A is steeper than B. Which is faster?'},options:['A','B',{zh:'一樣快',en:'Same speed'},{zh:'無法判斷',en:'Cannot tell'}],answer:0,why:{zh:'斜率較大的速度較大。',en:'The larger slope means the larger velocity.'}},
+  {q:{zh:'x–t 圖斜率的單位是？',en:'The unit of an x–t slope is…'},options:['m','s','m/s','m/s²'],answer:2,why:{zh:'公尺除以秒。',en:'Metres divided by seconds.'}}]},
+ {sample:true,mode:'topic',lang:'auto',subject:'sci',title:{zh:'力圖：桌上的書',en:'Free-body diagram: a book on a table'},
+ steps:[
+ {say:{zh:'一本書靜靜放在桌上。它看起來沒事，但其實有兩個力在作用。',en:'A book is resting on a table. Nothing seems to happen, but two forces are acting on it.'},
+  board:[{t:'text',x:40,y:70,s:'A book resting on a table',size:34},{t:'rect',x:560,y:330,w:360,h:22,c:'ink',r:4},{t:'line',x1:590,y1:352,x2:590,y2:540},{t:'line',x1:890,y1:352,x2:890,y2:540},{t:'rect',x:680,y:270,w:120,h:60,c:'blue',fill:true,r:6}]},
+ {say:{zh:'第一個是重力，地球把書往下拉，叫做 W，等於 mg。',en:'First, weight: Earth pulls the book down. We call it W, equal to mg.'},
+  board:[{t:'force',x:740,y:300,dx:0,dy:130,label:'W = mg',c:'red'},{t:'text',x:40,y:150,s:'Weight pulls down',size:28,c:'red'}]},
+ {say:{zh:'第二個是桌子往上推書的正向力，叫做 N。',en:'Second, the table pushes the book up. That is the normal force, N.'},
+  board:[{t:'force',x:740,y:300,dx:0,dy:-130,label:'N',c:'teal'},{t:'text',x:40,y:200,s:'Normal force pushes up',size:28,c:'teal'}],
+  check:{q:{zh:'書靜止不動，N 和 W 的大小關係是？',en:'The book stays still. How do N and W compare?'},options:['N > W','N = W','N < W','N = 0'],answer:1,why:{zh:'靜止代表合力為零，向上等於向下。',en:'At rest the net force is zero, so up equals down.'}}},
+ {say:{zh:'書靜止，代表合力為零，所以 N 等於 W，兩個箭頭一樣長。',en:'The book is at rest, so the net force is zero: N equals W, and the two arrows are the same length.'},
+  board:[{t:'mark',x:44,y:306,w:96,h:46,c:'orange'},{t:'text',x:40,y:290,s:'At rest → net force = 0',size:28},{t:'text',x:40,y:340,s:'N = W',size:38,c:'orange'}]},
+ {say:{zh:'陷阱：N 和 W 不是作用力與反作用力，因為它們都作用在同一本書上。',en:'Trap: N and W are not an action–reaction pair, because both act on the same book.'},
+  board:[{t:'text',x:40,y:430,s:'Trap: N and W are NOT\nan action–reaction pair',size:28,c:'red'},{t:'text',x:40,y:520,s:'(both act on the book)',size:24,c:'mute'}]}],
+ notes:[{zh:'畫力圖：只畫作用在「這個物體」上的力。',en:'Free-body diagram: only forces acting on this object.'},{zh:'重力 W = mg 向下；正向力 N 垂直接觸面。',en:'Weight W = mg down; normal force N perpendicular to the surface.'},{zh:'靜止或等速 → 合力為零。',en:'At rest or constant velocity → net force zero.'},{zh:'N 與 W 不是作用力–反作用力。',en:'N and W are not an action–reaction pair.'}],
+ quiz:[{q:{zh:'書重 10 N 靜止在桌上，正向力是？',en:'A 10 N book rests on a table. The normal force is…'},options:['0 N','5 N','10 N','20 N'],answer:2,why:{zh:'合力為零，N = W = 10 N。',en:'Net force zero, so N = W = 10 N.'}},
+  {q:{zh:'書的重力的反作用力是？',en:'The reaction to the book’s weight is…'},options:[{zh:'桌子推書的力',en:'The table pushing the book'},{zh:'書吸引地球的力',en:'The book pulling Earth'},{zh:'摩擦力',en:'Friction'},{zh:'沒有反作用力',en:'There is none'}],answer:1,why:{zh:'地球拉書，書也拉地球。',en:'Earth pulls the book; the book pulls Earth.'}},
+  {q:{zh:'力圖上箭頭的長度代表？',en:'In a free-body diagram, arrow length shows…'},options:[{zh:'力的大小',en:'Force size'},{zh:'物體大小',en:'Object size'},{zh:'速度',en:'Speed'},{zh:'時間',en:'Time'}],answer:0,why:{zh:'箭頭越長力越大。',en:'Longer arrow, bigger force.'}}]},
+ {sample:true,mode:'topic',lang:'auto',subject:'sci',title:{zh:'串聯電路：只有一條路',en:'Series circuits: one path only'},
+ steps:[
+ {say:{zh:'串聯電路只有一條路，電流要繞完一整圈才回到電池。',en:'A series circuit has only one path. Current must go all the way round to get back to the battery.'},
+  board:[{t:'text',x:40,y:70,s:'Series circuit',size:36},{t:'wire',pts:[[560,150],[920,150],[920,450],[560,450],[560,150]]}]},
+ {say:{zh:'放上電池、開關、電阻和燈泡。開關現在是打開的。',en:'Add a battery, a switch, a resistor and a bulb. The switch is open right now.'},
+  board:[{t:'battery',x:740,y:450,label:'3 V'},{t:'switch',x:640,y:150,label:'S'},{t:'resistor',x:820,y:150,label:'R'},{t:'bulb',x:920,y:300,rot:90,label:'L'},
+   {t:'text',x:40,y:150,s:'Switch open',size:28},{t:'text',x:40,y:195,s:'→ no closed path',size:28,c:'red'},{t:'text',x:40,y:240,s:'→ I = 0, bulb off',size:28,c:'red'}],
+  check:{q:{zh:'開關打開時，燈泡會？',en:'With the switch open, the bulb is…'},options:[{zh:'亮',en:'On'},{zh:'不亮',en:'Off'},{zh:'比較暗',en:'Dimmer'}],answer:1,why:{zh:'路斷了，沒有電流。',en:'The path is broken, so there is no current.'}}},
+ {say:{zh:'把開關關上，路接通了。電流 I 在整圈每一處都一樣大。',en:'Close the switch and the path is complete. The current I is the same everywhere around the loop.'},
+  board:[{t:'clear'},{t:'text',x:40,y:70,s:'Series circuit',size:36},{t:'wire',pts:[[560,150],[920,150],[920,450],[560,450],[560,150]]},
+   {t:'battery',x:740,y:450,label:'3 V'},{t:'switch',x:640,y:150,label:'S',closed:true},{t:'resistor',x:820,y:150,label:'R'},{t:'bulb',x:920,y:300,rot:90,label:'L'},
+   {t:'line',x1:690,y1:126,x2:770,y2:126,arrow:true,c:'teal'},{t:'line',x1:790,y1:474,x2:690,y2:474,arrow:true,c:'teal'},{t:'text',x:730,y:505,s:'I',size:26,c:'teal',a:'middle'},
+   {t:'text',x:40,y:150,s:'Switch closed',size:28,c:'teal'},{t:'text',x:40,y:195,s:'one path → same I',size:28,c:'teal'}]},
+ {say:{zh:'電池的電壓會分給電阻和燈泡，加起來等於總電壓。',en:'The battery’s voltage is shared between the resistor and the bulb, and the parts add up to the total.'},
+  board:[{t:'text',x:40,y:280,s:'V = V₁ + V₂',size:34,c:'orange'},{t:'text',x:40,y:325,s:'e.g. 3 V = 1 V + 2 V',size:26,c:'mute'}],
+  check:{q:{zh:'串聯電路中，電流在每一處？',en:'In a series circuit, the current at every point is…'},options:[{zh:'都一樣',en:'The same'},{zh:'越後面越小',en:'Smaller further along'},{zh:'在電阻最大',en:'Largest at the resistor'}],answer:0,why:{zh:'只有一條路，電流沒地方分流。',en:'There is one path, so the current cannot split.'}}},
+ {say:{zh:'重點：串聯電流處處相同，電壓相加。',en:'Key idea: in series, the current is the same everywhere and the voltages add up.'},
+  board:[{t:'rect',x:40,y:400,w:440,h:100,c:'orange'},{t:'text',x:260,y:442,s:'Series: same I everywhere',size:28,c:'orange',a:'middle'},{t:'text',x:260,y:482,s:'voltages add up',size:28,c:'orange',a:'middle'}]}],
+ notes:[{zh:'串聯：只有一條電流路徑。',en:'Series: one current path.'},{zh:'串聯電流處處相同。',en:'Current is the same everywhere in series.'},{zh:'總電壓 = 各元件電壓相加。',en:'Total voltage = sum of the parts.'},{zh:'任何一處斷路，整個電路都沒有電流。',en:'A break anywhere stops current everywhere.'}],
+ quiz:[{q:{zh:'兩個燈泡串聯，拿掉一個，另一個會？',en:'Two bulbs in series; remove one. The other…'},options:[{zh:'更亮',en:'Gets brighter'},{zh:'熄滅',en:'Goes out'},{zh:'不變',en:'Stays the same'}],answer:1,why:{zh:'電路斷開，沒有電流。',en:'The circuit is broken, so no current.'}},
+  {q:{zh:'6 V 電池串聯兩個元件，一個 2 V，另一個是？',en:'A 6 V battery with two parts in series; one has 2 V. The other has…'},options:['2 V','3 V','4 V','8 V'],answer:2,why:{zh:'6 − 2 = 4 V。',en:'6 − 2 = 4 V.'}},
+  {q:{zh:'串聯電路中，安培計放在哪裡讀數一樣？',en:'Where in a series circuit does an ammeter read the same?'},options:[{zh:'只有電池旁',en:'Only by the battery'},{zh:'任何位置',en:'Anywhere'},{zh:'只有燈泡後',en:'Only after the bulb'}],answer:1,why:{zh:'電流處處相同。',en:'The current is the same everywhere.'}}]}];
+
+/* ---------- math for plots ---------- */
+function compile(src){
+  const s=String(src).toLowerCase().replace(/\s+/g,'').replace(/\*\*/g,'^').replace(/[−–]/g,'-').replace(/[×·]/g,'*').replace(/π/g,'pi');let i=0;
+  const F={asin:Math.asin,acos:Math.acos,atan:Math.atan,sinh:Math.sinh,cosh:Math.cosh,sin:Math.sin,cos:Math.cos,tan:Math.tan,sqrt:Math.sqrt,abs:Math.abs,ln:Math.log,log:Math.log10,exp:Math.exp,floor:Math.floor};
+  const pk=()=>s[i];
+  function expr(){let v=term();while(pk()==='+'||pk()==='-'){const o=s[i++],a=v,b=term();v=o==='+'?x=>a(x)+b(x):x=>a(x)-b(x)}return v}
+  function term(){let v=unary();while(pk()&&/[*\/a-z0-9.(]/.test(pk())){let o='*';if(pk()==='*'||pk()==='/')o=s[i++];const a=v,b=unary();v=o==='*'?x=>a(x)*b(x):x=>a(x)/b(x)}return v}
+  function unary(){if(pk()==='-'){i++;const a=unary();return x=>-a(x)}if(pk()==='+'){i++;return unary()}return pw()}
+  function pw(){const b=atom();if(pk()==='^'){i++;const e=unary();return x=>Math.pow(b(x),e(x))}return b}
+  function atom(){const c=pk();
+    if(c==='('){i++;const v=expr();if(s[i++]!==')')throw 0;return v}
+    let m=s.slice(i).match(/^\d*\.?\d+/);if(m){i+=m[0].length;const n=+m[0];return()=>n}
+    m=s.slice(i).match(/^[a-z]+/);if(m){const w=m[0];const k=Object.keys(F).find(k=>w.startsWith(k));
+      if(k){i+=k.length;const a=pw();const f=F[k];return x=>f(a(x))}
+      if(w.startsWith('pi')){i+=2;return()=>Math.PI}
+      if(w[0]==='x'||w[0]==='t'){i+=1;return x=>x}
+      if(w[0]==='e'){i+=1;return()=>Math.E}}
+    throw 0}
+  const f=expr();if(i<s.length)throw 0;return f}
+
+/* ---------- board drawing ---------- */
+const NS='http://www.w3.org/2000/svg',svg=$('#svg');
+const COL={ink:'var(--b-ink)',teal:'var(--teal)',orange:'var(--orange)',red:'var(--red)',mute:'var(--mute)',blue:'var(--blue)'};
+const col=c=>COL[c]||COL.ink;
+function mk(tag,at,par){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(par)par.append(e);return e}
+function niceStep(r){const p=10**Math.floor(Math.log10(r)),f=r/p;return(f<1.5?1:f<3?2:f<7?5:10)*p}
+const fmtN=v=>Math.abs(v)<1e-9?'0':(+v.toPrecision(4)).toString();
+let clipN=0;
+function drawCmds(cmds,anim,st,g){
+  let t=0;
+  const ani=(e,cls,d)=>{if(!anim)return;e.classList.add(cls);e.style.animationDelay=t+'ms';e.style.animationDuration=d+'ms';t+=d*0.85};
+  const stroke=(e,c,w=3.2)=>{e.setAttribute('fill','none');e.setAttribute('stroke',col(c));e.setAttribute('stroke-width',w);e.setAttribute('stroke-linecap','round');e.setAttribute('stroke-linejoin','round');e.setAttribute('pathLength','1');return e};
+  const A=()=>st.ax;
+  const X=v=>{const a=A();return a.x+(v-a.xr[0])/(a.xr[1]-a.xr[0])*a.w};
+  const Y=v=>{const a=A();return a.y+a.h-(v-a.yr[0])/(a.yr[1]-a.yr[0])*a.h};
+  const pt=(c,xk,yk,pxk,pyk)=>A()&&c[pxk]!=null&&c[pyk]!=null?[X(num(c[pxk])),Y(num(c[pyk]))]:[num(c[xk]),num(c[yk])];
+  const arrowHead=(x1,y1,x2,y2,c)=>{const an=Math.atan2(y2-y1,x2-x1),L=16;const p=mk('path',{d:`M${x2-L*Math.cos(an-0.45)},${y2-L*Math.sin(an-0.45)} L${x2},${y2} L${x2-L*Math.cos(an+0.45)},${y2-L*Math.sin(an+0.45)}`},g);stroke(p,c);ani(p,'draw',200)};
+  const text=(x,y,s,size,c,a,bold)=>{const lines=String(s??'').split('\n');const e=mk('text',{x,y,'font-size':size,fill:col(c),'text-anchor':a||'start'},g);if(bold)e.setAttribute('font-weight','700');
+    lines.forEach((ln,k)=>{const sp=mk('tspan',{x,dy:k?size*1.2:0},e);sp.textContent=ln});ani(e,'wr',Math.min(2200,Math.max(350,String(s).length*55)));return e};
+  for(const c of arr(cmds)){if(!c||typeof c!=='object')continue;const k=String(c.t||'');
+    try{
+    if(k==='text'){text(num(c.x,40),num(c.y,60),c.s,Math.min(64,Math.max(14,num(c.size,28))),c.c,c.a,c.b)}
+    else if(k==='line'||k==='arrow'){const[x1,y1]=pt(c,'x1','y1','px1','py1'),[x2,y2]=pt(c,'x2','y2','px2','py2');const e=stroke(mk('line',{x1,y1,x2,y2},g),c.c,c.w||3.2);if(c.dash){e.removeAttribute('pathLength');e.setAttribute('stroke-dasharray','8 8');ani(e,'fade',300)}else ani(e,'draw',Math.min(900,350+Math.hypot(x2-x1,y2-y1)));if(c.arrow||k==='arrow')arrowHead(x1,y1,x2,y2,c.c)}
+    else if(k==='rect'){const e=stroke(mk('rect',{x:num(c.x),y:num(c.y),width:Math.max(1,num(c.w,100)),height:Math.max(1,num(c.h,60)),rx:num(c.r,14)},g),c.c);if(c.fill){e.setAttribute('fill',col(c.c));e.setAttribute('fill-opacity','.12')}ani(e,'draw',700)}
+    else if(k==='circle'){const[x,y]=pt(c,'x','y','px','py');const e=stroke(mk('circle',{cx:x,cy:y,r:Math.max(1,num(c.r,40))},g),c.c);if(c.fill){e.setAttribute('fill',col(c.c));e.setAttribute('fill-opacity','.12')}ani(e,'draw',650)}
+    else if(k==='poly'||k==='wire'){const ps=arr(c.pts).map(p=>A()&&c.plot?[X(num(p[0])),Y(num(p[1]))]:[num(p[0]),num(p[1])]);if(ps.length>1){const e=stroke(mk('path',{d:'M'+ps.map(p=>p.join(',')).join(' L')+(c.closed?' Z':'')},g),c.c);if(c.fill){e.setAttribute('fill',col(c.c));e.setAttribute('fill-opacity','.12')}ani(e,'draw',800);if(c.arrow){const a=ps[ps.length-2],b=ps[ps.length-1];arrowHead(a[0],a[1],b[0],b[1],c.c)}}}
+    else if(k==='axes'){const a={x:num(c.x,520),y:num(c.y,60),w:Math.max(50,num(c.w,420)),h:Math.max(50,num(c.h,320)),xr:arr(c.xr).length===2?c.xr.map(Number):[-5,5],yr:arr(c.yr).length===2?c.yr.map(Number):[-5,5]};
+      if(!(a.xr[1]>a.xr[0]))a.xr=[-5,5];if(!(a.yr[1]>a.yr[0]))a.yr=[-5,5];st.ax=a;a.id='cl'+(++clipN);
+      const cp=mk('clipPath',{id:a.id},g);mk('rect',{x:a.x,y:a.y-4,width:a.w,height:a.h+8},cp);
+      const x0=a.xr[0]<=0&&a.xr[1]>=0?X(0):a.x,y0=a.yr[0]<=0&&a.yr[1]>=0?Y(0):a.y+a.h;
+      const gx=mk('g',{},g);
+      const sx=niceStep((a.xr[1]-a.xr[0])/5),sy=niceStep((a.yr[1]-a.yr[0])/5);
+      for(let v=Math.ceil(a.xr[0]/sx)*sx;v<=a.xr[1]+1e-9;v+=sx){if(Math.abs(v)<1e-9&&a.yr[0]<=0)continue;const px=X(v);mk('line',{x1:px,y1:a.y,x2:px,y2:a.y+a.h,stroke:'var(--dot)','stroke-width':1.5},gx);const tt=mk('text',{x:px,y:y0+24,'font-size':20,fill:'var(--mute)','text-anchor':'middle'},gx);tt.textContent=fmtN(v)}
+      for(let v=Math.ceil(a.yr[0]/sy)*sy;v<=a.yr[1]+1e-9;v+=sy){if(Math.abs(v)<1e-9&&a.xr[0]<=0)continue;const py=Y(v);mk('line',{x1:a.x,y1:py,x2:a.x+a.w,y2:py,stroke:'var(--dot)','stroke-width':1.5},gx);const tt=mk('text',{x:x0-8,y:py+6,'font-size':20,fill:'var(--mute)','text-anchor':'end'},gx);tt.textContent=fmtN(v)}
+      ani(gx,'fade',300);
+      const ax1=stroke(mk('line',{x1:a.x,y1:y0,x2:a.x+a.w,y2:y0},g),'ink',2.6);ani(ax1,'draw',450);arrowHead(a.x,y0,a.x+a.w+8,y0,'ink');
+      const ax2=stroke(mk('line',{x1:x0,y1:a.y+a.h,x2:x0,y2:a.y},g),'ink',2.6);ani(ax2,'draw',450);arrowHead(x0,a.y+a.h,x0,a.y-8,'ink');
+      if(c.xl)text(a.x+a.w,y0-12,c.xl,24,'mute','end');if(c.yl)text(x0+10,a.y+4,c.yl,24,'mute','start')}
+    else if(k==='plot'){if(!A())continue;const a=A();let f;try{f=compile(c.f)}catch(e){continue}
+      const lo=Math.max(a.xr[0],num(c.from,a.xr[0])),hi=Math.min(a.xr[1],num(c.to,a.xr[1]));if(!(hi>lo))continue;
+      const N=240,span=a.yr[1]-a.yr[0];let d='',pen=false;
+      for(let j=0;j<=N;j++){const xv=lo+(hi-lo)*j/N;let yv;try{yv=f(xv)}catch(e){yv=NaN}
+        if(!Number.isFinite(yv)||yv>a.yr[1]+span||yv<a.yr[0]-span){pen=false;continue}
+        d+=(pen?' L':' M')+X(xv).toFixed(1)+','+Y(yv).toFixed(1);pen=true}
+      if(d){const e=stroke(mk('path',{d,'clip-path':`url(#${a.id})`},g),c.c||'teal',3.6);ani(e,'draw',1300);if(c.label){const xv=hi-(hi-lo)*0.08;let yv=NaN;try{yv=f(xv)}catch(e){}if(Number.isFinite(yv))text(X(xv),Math.max(a.y+20,Y(yv)-12),c.label,24,c.c||'teal','end')}}}
+    else if(k==='force'){const x1=num(c.x),y1=num(c.y),x2=x1+num(c.dx),y2=y1+num(c.dy);const cc=c.c||'red';const e=stroke(mk('line',{x1,y1,x2,y2},g),cc,4);ani(e,'draw',450);arrowHead(x1,y1,x2,y2,cc);
+      if(c.label){const an=Math.atan2(y2-y1,x2-x1);text(x2+Math.cos(an)*14+(Math.abs(Math.cos(an))<.3?12:0),y2+Math.sin(an)*14+(Math.sin(an)>.3?18:Math.sin(an)<-.3?-4:6),c.label,num(c.size,26),cc,Math.cos(an)<-.3?'end':'start')}}
+    else if(k==='angle'){const x=num(c.x),y=num(c.y),r=num(c.r,40),a1=num(c.a1)*Math.PI/180,a2=num(c.a2,90)*Math.PI/180;const p1=[x+r*Math.cos(a1),y-r*Math.sin(a1)],p2=[x+r*Math.cos(a2),y-r*Math.sin(a2)];
+      const e=stroke(mk('path',{d:`M${p1} A${r},${r} 0 ${Math.abs(a2-a1)>Math.PI?1:0} ${a2>a1?0:1} ${p2}`},g),c.c||'orange',2.6);ani(e,'draw',400);
+      if(c.label){const am=(a1+a2)/2;text(x+(r+16)*Math.cos(am),y-(r+16)*Math.sin(am)+8,c.label,num(c.size,24),c.c||'orange',Math.cos(am)<-.2?'end':Math.cos(am)>.2?'start':'middle')}}
+    else if(k==='mark'){const x=num(c.x),y=num(c.y),w=num(c.w,120),h=num(c.h,50),cx=x+w/2,cy=y+h/2,rx=w/2+12,ry=h/2+10;
+      const e=stroke(mk('path',{d:`M${cx+rx*.2},${cy-ry} A${rx},${ry} 0 1 1 ${cx-rx*.1},${cy-ry*1.02} L${cx+rx*.35},${cy-ry*.92}`},g),c.c||'orange',3);ani(e,'draw',600)}
+    else if(/^(battery|resistor|bulb|switch|ammeter|voltmeter)$/.test(k)){const x=num(c.x),y=num(c.y),rot=num(c.rot)===90?90:0;const gg=mk('g',{transform:`translate(${x},${y}) rotate(${rot})`},g);
+      mk('rect',{x:-30,y:-26,width:60,height:52,fill:'var(--board)'},gg);const P=(d,w)=>stroke(mk('path',{d},gg),c.c,w||3);
+      if(k==='battery'){P('M-30,0 H-6 M-6,-24 V24',3);P('M6,-13 V13',6);P('M6,0 H30')}
+      else if(k==='resistor')P('M-30,0 H-20 L-15,-11 L-5,11 L5,-11 L15,11 L20,0 H30');
+      else if(k==='bulb'){P('M-30,0 H-16 M16,0 H30');P('M0,-16 A16,16 0 1 1 0,16 A16,16 0 1 1 0,-16');P('M-11,-11 L11,11 M11,-11 L-11,11',2.4)}
+      else if(k==='switch'){P('M-30,0 H-12 M12,0 H30');P(c.closed?'M-12,0 L12,0':'M-12,0 L12,-16');mk('circle',{cx:-12,cy:0,r:3.5,fill:col(c.c)},gg);mk('circle',{cx:12,cy:0,r:3.5,fill:col(c.c)},gg)}
+      else{P('M-30,0 H-16 M16,0 H30');P('M0,-16 A16,16 0 1 1 0,16 A16,16 0 1 1 0,-16');const tt=mk('text',{x:0,y:8,'font-size':22,fill:col(c.c),'text-anchor':'middle','font-weight':700},gg);tt.textContent=k==='ammeter'?'A':'V'}
+      gg.querySelectorAll('path').forEach(e=>ani(e,'draw',220));
+      if(c.label)text(rot?x+36:x,rot?y+8:y-34,c.label,num(c.size,24),c.c||'mute',rot?'start':'middle')}
+    else if(k==='lens'){const x=num(c.x),y=num(c.y),h=num(c.h,200)/2,b=num(c.w,24);
+      const d=c.kind==='concave'?`M${x-b},${y-h} Q${x-b/4},${y} ${x-b},${y+h} L${x+b},${y+h} Q${x+b/4},${y} ${x+b},${y-h} Z`:`M${x},${y-h} Q${x+b*2},${y} ${x},${y+h} Q${x-b*2},${y} ${x},${y-h} Z`;
+      const e=stroke(mk('path',{d},g),c.c||'blue',3);e.setAttribute('fill',col(c.c||'blue'));e.setAttribute('fill-opacity','.1');ani(e,'draw',600);if(c.label)text(x,y-h-12,c.label,24,c.c||'blue','middle')}
+    else if(k==='wave'){const x1=num(c.x1,40),x2=num(c.x2,480),y=num(c.y,300),A=num(c.amp,40),wl=Math.max(10,num(c.wl,120));let d='';for(let xx=x1;xx<=x2;xx+=3)d+=(d?' L':'M')+xx+','+(y-A*Math.sin(2*Math.PI*(xx-x1)/wl)).toFixed(1);
+      const e=stroke(mk('path',{d},g),c.c||'teal',3.2);ani(e,'draw',1000);if(c.axis!==false){const m=mk('line',{x1,y1:y,x2,y2:y,stroke:'var(--mute)','stroke-width':1.5,'stroke-dasharray':'6 6'},g);ani(m,'fade',300)}}
+    else if(k==='dots'){const x=num(c.x),y=num(c.y),w=num(c.w,200),h=num(c.h,150),n=Math.min(200,Math.max(1,num(c.n,20))),r=num(c.r,7);const gg=mk('g',{},g);let seed=n*7+w;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+      if(c.box!==false)stroke(mk('rect',{x,y,width:w,height:h,rx:8},gg),'mute',2);
+      if(c.arrange==='grid'){const cols=Math.ceil(Math.sqrt(n*w/h)),rows=Math.ceil(n/cols);for(let j=0;j<n;j++)mk('circle',{cx:x+(j%cols+.5)*w/cols,cy:y+h-(Math.floor(j/cols)+.5)*Math.min(h/rows,w/cols),r,fill:col(c.c||'blue')},gg)}
+      else for(let j=0;j<n;j++)mk('circle',{cx:x+r+rnd()*(w-2*r),cy:y+r+rnd()*(h-2*r),r,fill:col(c.c||'blue')},gg);
+      gg.querySelectorAll('rect').forEach(e=>e.removeAttribute('pathLength'));ani(gg,'fade',400)}
+    else if(k==='table'){const x=num(c.x),y=num(c.y),rows=arr(c.rows),cw=arr(c.cw).map(Number),rh=num(c.rh,42),size=num(c.size,24);const nc=Math.max(1,...rows.map(r=>arr(r).length));const ws=Array.from({length:nc},(_,j)=>cw[j]||num(c.w,400)/nc);const W=ws.reduce((a,b)=>a+b,0),H=rh*rows.length;
+      const gg=mk('g',{},g);mk('rect',{x,y,width:W,height:rh,fill:col('teal'),'fill-opacity':.1},gg);
+      for(let r=0;r<=rows.length;r++)mk('line',{x1:x,y1:y+r*rh,x2:x+W,y2:y+r*rh,stroke:col('ink'),'stroke-width':r===1?2.6:1.6},gg);
+      let cx=x;for(let j=0;j<=nc;j++){mk('line',{x1:cx,y1:y,x2:cx,y2:y+H,stroke:col('ink'),'stroke-width':1.6},gg);cx+=ws[j]||0}
+      rows.forEach((row,r)=>{let xx=x;arr(row).forEach((v,j)=>{const tt=mk('text',{x:xx+ws[j]/2,y:y+r*rh+rh/2+size*.35,'font-size':size,fill:col(r===0?'teal':'ink'),'text-anchor':'middle'},gg);if(r===0)tt.setAttribute('font-weight','700');tt.textContent=String(v??'');xx+=ws[j]})});
+      ani(gg,'fade',500)}
+    else if(k==='point'){if(!A())continue;const x=X(num(c.px)),y=Y(num(c.py));const e=mk('circle',{cx:x,cy:y,r:7,fill:col(c.c)},g);ani(e,'fade',250);
+      if(c.label){const right=x<A().x+A().w*0.6;text(x+(right?12:-12),y-12,c.label,24,c.c,right?'start':'end')}}
+    }catch(e){console.warn('cmd',c,e)}
+  }
+  return t;
+}
+function render(i,anim){
+  svg.innerHTML='';clipN=0;const st={ax:null};let dur=0;
+  if(!lesson||!lesson.steps[i])return 0;const S=lesson.steps;
+  let idx=[];if(S[i].aside){let a=i;while(a>0&&S[a-1].aside===S[i].aside)a--;for(let j=a;j<=i;j++)idx.push(j)}
+  else for(let j=0;j<=i;j++)if(!S[j].aside)idx.push(j);
+  for(const j of idx){
+    const cmds=arr(S[j].board);let start=0;
+    cmds.forEach((c,k)=>{if(c&&c.t==='clear')start=k+1});
+    if(start){svg.innerHTML='';st.ax=null}
+    const g=mk('g',{},svg);if(j!==i)g.classList.add('past');
+    dur=drawCmds(cmds.slice(start),anim&&j===i,st,g);
+  }
+  return dur;
+}
+
+/* ---------- lesson UI ---------- */
+function speechLang(){const l=lesson&&lesson.lang;if(!l||l==='auto')return lang==='zh'?'zh-TW':'en';return(LANGS.find(x=>x[0]===l)||LANGS[0])[4]}
+function showStep(i,anim=true){
+  if(!lesson||!lesson.steps.length)return 0;i=Math.max(0,Math.min(lesson.steps.length-1,i));cur=i;
+  const d=render(i,anim);$('#say').textContent=T(lesson.steps[i].say);
+  $('#cnt').textContent=`${i+1} / ${lesson.steps.length}`;
+  $('#caps').querySelectorAll('button').forEach((b,k)=>{b.classList.toggle('cur',k===i);b.parentElement.classList.toggle('hidden',k>i&&!lesson.reveal)});
+  renderCheck(i);
+  const cb=$('#caps').children[i],cp=$('#caps');if(cb){const top=cb.offsetTop;if(top<cp.scrollTop||top+cb.offsetHeight>cp.scrollTop+cp.clientHeight)cp.scrollTop=top-cp.clientHeight+cb.offsetHeight+8}
+  return d;
+}
+function renderLesson(){
+  if(!lesson)return;
+  $('#lTitle').textContent=T(lesson.title);
+  let n=0;$('#caps').innerHTML=lesson.steps.map((s,k)=>`<li${s.aside?' class="aside"':''}><button data-k="${k}"><b>${s.aside?'?':++n}</b><span>${esc(T(s.say))}</span></button></li>`).join('');
+  renderPrep();
+  $('#caps').querySelectorAll('button').forEach(b=>b.onclick=()=>{stop();showStep(+b.dataset.k,true);speakStep(+b.dataset.k)});
+  $('#sampleNote').textContent=lesson.sample?L('這是內建課程包。輸入你自己的問題按「開始上課」，或到「課程包」選其他單元。','This is a built-in lesson pack. Ask your own question with Start lesson, or pick another unit under Lesson packs.'):'';
+  renderFollow();renderNotes();
+}
+function renderPrep(){
+  const p=lesson&&lesson.prep;const box=$('#prepBox');if(!p||typeof p!=='object'){box.classList.add('hidden');return}
+  const hideSol=lesson.mode==='hw'&&!lesson.done;box.classList.remove('hidden');
+  const li=v=>arr(v).map(x=>`<li>${esc(T(x))}</li>`).join('');
+  $('#prep').innerHTML=(hideSol?`<p class="small">${L('完整解法會在你完成作業或按「看完整解答」後顯示。','The worked solution appears once you finish or ask for the full solution.')}</p>`:p.solution?`<p><b>${L('正確解法','Solution')}</b><br>${esc(T(p.solution)).replace(/\n/g,'<br>')}</p>`:'')+
+   (arr(p.mistakes).length?`<b>${L('常見錯誤','Common mistakes')}</b><ul>${li(p.mistakes)}</ul>`:'')+(arr(p.order).length?`<b>${L('講解順序','Teaching order')}</b><ul>${li(p.order)}</ul>`:'')+
+   (arr(p.checks).length?`<b>${L('程式驗算','Calculator checks')}</b><ul>${arr(p.checks).map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:'');
+}
+function renderCheck(i){
+  const box=$('#chk');const s=lesson&&lesson.steps[i];const c=s&&s.check;
+  if(!c||!arr(c.options).length){box.innerHTML='';return}
+  const done=c.picked!=null;
+  box.innerHTML=`<div class="chk"><small>${L('想一想','Quick check')}</small><p style="margin:4px 0 6px;font-weight:700">${esc(T(c.q))}</p>${c.options.map((o,j)=>`<button class="opt${done&&j===num(c.answer)?' ok':''}${done&&j===c.picked&&j!==num(c.answer)?' no':''}" data-j="${j}" style="width:100%;border:0;font:inherit;color:var(--ink);text-align:left">${esc(T(o))}</button>`).join('')}${done?`<p class="why">${esc(T(c.why))}</p><button class="btn go" id="chkGo">${L('繼續 ▶','Continue ▶')}</button>`:''}</div>`;
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(c.picked!=null)return;c.picked=+b.dataset.j;saveHist();renderCheck(i)});
+  const go=$('#chkGo');if(go)go.onclick=()=>{box.innerHTML='';if(i<lesson.steps.length-1)play(i+1)};
+}
+function renderFollow(){
+  const hw=lesson&&lesson.mode==='hw';
+  $('#hintBtn').classList.toggle('hidden',!hw||lesson.done);$('#solBtn').classList.toggle('hidden',!hw||lesson.done);
+  $('#fuH').textContent=hw?(lesson.done?L('完成了！還有問題可以繼續問','Done! Ask anything else'):L('寫下你的下一步','Your next step')):L('問白板老師','Ask about this board');
+  $('#fu').placeholder=hw?L('例如：兩邊同減 5，得到 2x = 12','e.g. Subtract 5 from both sides: 2x = 12'):L('例如：為什麼這裡要用借方？可以換個例子嗎？','e.g. Why is this a debit? Can you show another example?');
+  let h='';
+  if(lesson&&lesson.feedback)h+=`<div class="fb">${esc(lesson.feedback)}</div>`;
+  if(hw&&lesson.hint&&!lesson.done)h+=`<div class="hintbox"><small>${L('提示','Hint')} ${lesson.hintN||1}</small>${esc(lesson.hint)}</div>`;
+  $('#hwBox').innerHTML=h;
+}
+
+/* ---------- voice ---------- */
+let tts=null;
+const synth='speechSynthesis' in window?window.speechSynthesis:null;
+if(synth&&!window.claude){$('#voiceBtn').classList.remove('hidden')}
+(async()=>{try{tts=window.claude&&await window.claude.use('tts');if(tts||synth){$('#voiceBtn').classList.remove('hidden');voiceLbl()}}catch(e){}})();
+function synthSpeak(tx){return new Promise(res=>{try{synth.cancel();const u=new SpeechSynthesisUtterance(tx);u.lang=speechLang();u.rate=1;u.onend=u.onerror=()=>res();synth.speak(u);setTimeout(res,Math.max(8000,tx.length*400))}catch(e){res()}})}
+function voiceLbl(){$('#voiceBtn').textContent=voiceOn?L('語音 開','Voice on'):L('語音 關','Voice off')}
+$('#voiceBtn').onclick=()=>{voiceOn=!voiceOn;store.set('wb-voice',voiceOn?'1':'0');voiceLbl();if(!voiceOn){if(tts)try{tts.stop()}catch(e){}if(synth)synth.cancel()}};
+async function speakStep(i){
+  const s=lesson&&lesson.steps[i];if(!s)return;const tx=T(s.say);
+  if(voiceOn&&tts){try{await tts.speak(tx.slice(0,1900),{language:speechLang()});return}catch(e){if(e&&e.code==='not_granted'){tts=null;if(!synth)$('#voiceBtn').classList.add('hidden')}}}
+  else if(voiceOn&&synth){await synthSpeak(tx);return}
+  const cjk=/[㐀-鿿぀-ヿ가-힯]/.test(tx);await wait(Math.max(2600,cjk?tx.length*170:tx.split(/\s+/).length*380));
+}
+function stop(){playing=false;playTok++;if(tts)try{tts.stop()}catch(e){}if(synth)try{synth.cancel()}catch(e){}$('#playBtn').textContent=L('▶ 播放','▶ Play')}
+async function play(from,silent){
+  if(!lesson)return;stop();playing=true;const tok=playTok;$('#playBtn').textContent=L('❚❚ 暫停','❚❚ Pause');
+  let i=from??(cur>=lesson.steps.length-1?0:cur+1);
+  while(playing&&tok===playTok&&i<lesson.steps.length){const d=showStep(i,true);await Promise.all([wait(d+300),silent?wait(Math.max(2200,T(lesson.steps[i].say).length*60)):speakStep(i)]);if(tok!==playTok)return;
+    const c=lesson.steps[i].check;if(!silent&&c&&c.picked==null&&arr(c.options).length){stop();return}
+    await wait(500);i++}
+  if(tok===playTok)stop();
+}
+$('#playBtn').onclick=()=>playing?stop():play();
+$('#nextBtn').onclick=()=>{stop();if(lesson&&cur<lesson.steps.length-1){showStep(cur+1);speakStep(cur)}};
+$('#prevBtn').onclick=()=>{stop();if(lesson&&cur>0)showStep(cur-1,false)};
+$('#redoBtn').onclick=()=>{stop();if(lesson)play(0)};
+$('#handBtn').onclick=()=>{stop();if(rec.d&&!rec.on)startRec($('#fu'),$('#mic2Btn'));lesson&&(lesson.handAt=cur);$('#fu').focus();$('#fuCard').scrollIntoView({block:'nearest',behavior:'smooth'});$('#fuH').textContent=L('你想問什麼？老師先停下來了','What’s your question? The tutor has paused')};
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)||$('#tab-board').classList.contains('hidden'))return;
+  if(e.key==='ArrowRight')$('#nextBtn').click();else if(e.key==='ArrowLeft')$('#prevBtn').click()});
+
+/* ---------- Claude ---------- */
+let sampleP=null;
+const getSample=()=>sampleP||(sampleP=(async()=>{try{return window.claude?await window.claude.use('sample'):null}catch(e){return null}})());
+function errMsg(e){const c=e&&e.code;
+  if(c==='noai')return L('這個檢視無法呼叫 AI。請在 claude.ai 登入後開啟此頁。','AI is not available in this view. Open the page on claude.ai while signed in.');
+  if(c==='not_granted')return L('AI 權限沒有開啟，所以無法產生新課程。','AI access was declined, so new lessons cannot be made.');
+  if(c==='rate_limited')return L('使用量暫時到上限，請稍等一下再試。','Usage limit reached for now. Please try again shortly.');
+  if(c==='nokey')return L('還沒有設定 AI。請打開下方「AI 設定」，貼上你的 Gemini 金鑰；或到「課程包」播放現成課程。','No AI is set up yet. Open AI settings below the question box and paste your Gemini key, or play a ready-made lesson under Lesson packs.');
+  if(c==='badkey')return L('Gemini 金鑰無效或沒有權限，請到「AI 設定」重新貼上。','The Gemini key is invalid or not allowed. Paste it again in AI settings.');
+  if(c==='net')return L('連不到 Gemini。請確認網路，或這個頁面是否擋住外部連線（請改用 GitHub 版網址）。','Could not reach Gemini. Check your connection, or open the GitHub version of this page.');
+  if(c==='gemini')return'Gemini: '+(e.message||'');
+  if(c==='parse')return L('老師回傳的白板格式有誤，請再按一次。','The board came back in a broken format. Please try again.');
+  return L('出了點問題：','Something went wrong: ')+(e&&e.message||'');}
+function parseJSON(t){let s=String(t||'').replace(/```(?:json)?/g,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw{code:'parse'};
+  try{return JSON.parse(s.slice(a,b+1))}catch(e){throw{code:'parse'}}}
+function setBusy(on,msg){$('#busy').classList.toggle('hidden',!on);if(msg)$('#busyTx').textContent=msg;['goBtn','fuBtn','hintBtn','solBtn','reteachBtn','moreQ'].forEach(id=>$('#'+id).disabled=on)}
+let calcLog=[];
+const CALC={name:'calculate',description:'Evaluate arithmetic expressions exactly, to verify every number before it is spoken or written on the board. Supports + - * / ^ ( ) sqrt sin cos tan (radians) asin acos atan abs ln log (base 10) exp pi e. No units, no variables. Returns each value.',
+  inputSchema:{type:'object',properties:{expressions:{type:'array',items:{type:'string'},description:'e.g. ["20/9.8","(6-2)/(3-1)"]'}},required:['expressions']},
+  execute:({expressions})=>arr(expressions).slice(0,30).map(e=>{let v;try{v=compile(String(e))(0);v=Number.isFinite(v)?+v.toPrecision(10):'error'}catch(er){v='error: cannot parse'}calcLog.push(`${e} = ${v}`);return{expression:e,value:v}})};
+const b64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
+async function gemini(msgs,images,useTools){
+  const key=(store.get('wb-gkey')||'').trim();if(!key)throw{code:'nokey'};
+  const model=store.get('wb-gmodel')||'gemini-flash-latest';
+  const contents=msgs.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
+  if(images&&images.length){const last=contents[contents.length-1];for(const b of images.slice(0,8))last.parts.push({inlineData:{mimeType:'image/jpeg',data:await b64(b)}})}
+  const body={contents};if(useTools)body.tools=[{functionDeclarations:[{name:CALC.name,description:CALC.description,parameters:CALC.inputSchema}]}];
+  for(let round=0;round<6;round++){
+    let r,j;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});j=await r.json().catch(()=>({}))}
+    catch(e){throw{code:'net'}}
+    if(!r.ok){const msg=(j&&j.error&&j.error.message)||String(r.status);if(r.status===429)throw{code:'rate_limited',message:msg};if(/api key|API_KEY|permission/i.test(msg)||r.status===401||r.status===403)throw{code:'badkey',message:msg};throw{code:'gemini',status:r.status,message:msg}}
+    const c=j.candidates&&j.candidates[0]&&j.candidates[0].content;if(!c)throw{code:'gemini',message:(j.promptFeedback&&j.promptFeedback.blockReason)||'empty answer'};
+    const parts=arr(c.parts),calls=parts.filter(p=>p.functionCall);
+    if(!calls.length)return{text:parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join('')};
+    contents.push(c);
+    contents.push({role:'user',parts:calls.map(p=>{const fr={name:p.functionCall.name,response:{result:CALC.execute(p.functionCall.args||{})}};if(p.functionCall.id)fr.id=p.functionCall.id;return{functionResponse:fr}})});
+  }
+  throw{code:'gemini',message:'too many calculator rounds'};
+}
+function engine(){const e=store.get('wb-eng')||'auto';if(e!=='auto')return e;return window.claude?'claude':'gemini'}
+async function callAI(msgs,images,busyMsg){
+  if(engine()==='gemini'){setBusy(true,busyMsg);calcLog=[];
+    try{let r;try{r=await gemini(msgs,images,true)}catch(e){if(e&&e.code==='gemini'&&e.status===400)r=await gemini(msgs,images,false);else throw e}
+      return{raw:r.text,data:parseJSON(r.text),checks:calcLog.slice(0,20)}}
+    finally{setBusy(false)}}
+  const s=await getSample();if(!s)throw{code:window.claude?'noai':'nokey'};
+  setBusy(true,busyMsg);
+  try{const opts={cache:false,modelTier:'default',onText:({text})=>{$('#busyTx').textContent=`${busyMsg}（${text.length}）`}};
+    if(images&&images.length){let ok=false;try{ok=(await s.limits()).images}catch(e){}if(ok)opts.images=images.slice(0,8)}
+    calcLog=[];let r;
+    try{r=await s(msgs,{...opts,tools:[CALC]})}catch(e){if(e&&/not_granted|rate_limited/.test(e.code||''))throw e;r=await s(msgs,opts)}
+    return{raw:r.text,data:parseJSON(r.text),checks:calcLog.slice(0,20)}}
+  finally{setBusy(false)}
+}
+const SPEC=`You are a warm, patient whiteboard tutor for a student. You teach by talking and drawing on a whiteboard, one step at a time.
+THE BOARD is 1000 units wide and 600 tall, origin at top-left, y grows downward. Each step adds drawings to what is already there. Plan the layout so nothing overlaps: a good default is words and working in the left column (x 40–480) and graphs or diagrams in the right column (x 520–960). Leave 40 units margin at every edge. Text y is the baseline. Approximate text width: size×0.5 per Latin character, size×1.0 per CJK character; keep every line within its column (use "\\n" for new lines, at most about 18 CJK or 34 Latin characters per line at size 28). When the board is full, begin a step's board list with {"t":"clear"} to start a clean board.
+Drawing commands (only these):
+{"t":"text","x":40,"y":70,"s":"text","size":28,"c":"ink","a":"start|middle|end","b":false}
+{"t":"line","x1":0,"y1":0,"x2":0,"y2":0,"c":"ink","arrow":false,"dash":false}
+{"t":"rect","x":0,"y":0,"w":100,"h":60,"c":"ink","fill":false}
+{"t":"circle","x":0,"y":0,"r":40,"c":"ink","fill":false}
+{"t":"poly","pts":[[x,y],[x,y]],"closed":false,"arrow":false,"c":"ink"}
+{"t":"axes","x":540,"y":50,"w":420,"h":330,"xr":[xmin,xmax],"yr":[ymin,ymax],"xl":"x label","yl":"y label"}  (draws a coordinate grid; the following graph commands use these data coordinates)
+{"t":"plot","f":"20x-4.9x^2","from":0,"to":4,"c":"teal","label":"optional"}  (f is a formula in x using + - * / ^ ( ) sqrt sin cos tan abs ln log exp pi e; the page computes the curve exactly)
+{"t":"point","px":2,"py":20,"label":"peak","c":"orange"}  (data coordinates of the last axes)
+{"t":"line","px1":0,"py1":0,"px2":2,"py2":20,"dash":true}  (a line in data coordinates)
+{"t":"force","x":740,"y":300,"dx":0,"dy":-130,"label":"N","c":"teal"}  (force or velocity arrow starting at x,y; length shows size)
+{"t":"angle","x":100,"y":400,"r":50,"a1":0,"a2":30,"label":"30°"}  (arc at a vertex; degrees counter-clockwise from the right)
+{"t":"mark","x":0,"y":0,"w":120,"h":50,"c":"orange"}  (hand-drawn highlight loop around a region)
+{"t":"battery|resistor|bulb|switch|ammeter|voltmeter","x":700,"y":420,"rot":0,"label":"3 V","closed":false}  (circuit part about 60 wide centred at x,y; rot 0 = horizontal, 90 = vertical; place it ON a wire; switch uses closed)
+{"t":"wire","pts":[[560,150],[920,150],[920,420],[560,420],[560,150]]}  (draw the circuit loop first, then parts on it)
+{"t":"lens","x":700,"y":250,"h":200,"kind":"convex|concave","label":"f = 10 cm"}  (vertical lens; draw the principal axis, F points and light rays with line + arrow)
+{"t":"wave","x1":40,"x2":480,"y":300,"amp":40,"wl":120,"c":"teal"}
+{"t":"dots","x":560,"y":100,"w":180,"h":150,"n":30,"arrange":"grid|random","c":"blue"}  (particles: grid for solids, random for gases)
+{"t":"table","x":40,"y":120,"cw":[100,70,70],"rh":42,"rows":[["t (s)","0","1"],["x (m)","0","2"]]}  (first row is the header)
+{"t":"clear"}
+Colours "c": ink (default), teal (main idea / debit side), orange (highlight, answer / credit side), red (traps, mistakes), blue (secondary), mute (labels). Write math with Unicode (x², √, ½, π, θ, →, ≈, ≠, ≤).
+Each step: {"say":"what you say aloud, 1–3 short spoken sentences, natural and encouraging, referring to what you just drew","board":[commands]}. 2–6 commands per step. Never put the full narration on the board: the board holds formulas, keywords, diagrams and working.
+TEACHER PREP FIRST: before any step, write "prep" (your private teacher's notes): the correct worked solution, the common mistakes students make here, and the teaching order. Use the calculate tool to check EVERY number you will say or write (results, slopes, coordinates of key points) before using it; if a tool result disagrees with you, trust the tool.
+CHECK QUESTIONS: in topic and exam lessons, every 2–3 steps add "check" to a step: {"q":"quick question about what was just shown","options":["A","B","C"],"answer":0,"why":"one line"}. The lesson pauses there until the student answers.
+Be correct. Prefer computed plots over hand-drawn curves. Reply with ONLY one JSON object, no markdown.`;
+function langRule(code){const l=LANGS.find(x=>x[0]===code)||LANGS[0];return`LANGUAGE: ${l[3]}.`}
+function subjRule(code){const s=SUBJ.find(x=>x[0]===code);return s&&s[3]?'SUBJECT: '+s[3]:''}
+function modeRule(m){
+  if(m==='exam')return`MODE: EXAM PREP. Use the study material given (if any) to walk through the most testable key points, 6–9 steps. Include at least two "trap" steps that show a common mistake in red with the word "Trap" (or its translation) and the fix. Then give a summary.
+JSON: {"prep":{"solution":"...","mistakes":["..."],"order":["..."]},"title":"short lesson title","steps":[...],"notes":["5–7 crisp revision notes"],"quiz":[5 multiple-choice questions {"q":"...","options":["A","B","C","D"],"answer":0,"why":"one-line explanation"}]}. Vary the correct option position.`;
+  if(m==='hw')return`MODE: HOMEWORK HINTS. Never give the final answer unless the student asks for the full solution. First, 2–3 steps: copy the problem onto the board neatly, list what is known and what is asked, and sketch a diagram if useful. Then ask ONE short guiding question as the hint (what should be done first?).
+JSON: {"prep":{"solution":"...","mistakes":["..."],"order":["..."]},"title":"short title","steps":[...],"hint":"one guiding question","done":false,"notes":[],"quiz":[]}`;
+  return`MODE: TOPIC. Explain the idea so it clicks: start from intuition or an everyday example, build up with diagrams, computed graphs or a side-by-side comparison, 5–8 steps, and end with a one-line "aha" summary boxed on the board.
+JSON: {"prep":{"solution":"...","mistakes":["..."],"order":["..."]},"title":"short lesson title","steps":[...],"notes":["3–5 crisp notes"],"quiz":[3 multiple-choice questions {"q":"...","options":["A","B","C","D"],"answer":0,"why":"one-line explanation"}]}. Vary the correct option position.`}
+function boardSummary(){return lesson.steps.map((s,k)=>`Step ${k+1}: ${JSON.stringify(s.board)}`).join('\n').slice(-9000)}
+function normCheck(c){return c&&c.q&&arr(c.options).length>=2?{q:String(c.q),options:c.options.map(String),answer:Math.max(0,Math.min(c.options.length-1,num(c.answer))),why:String(c.why||'')}:undefined}
+function normSteps(v,aside){return arr(v).filter(s=>s&&typeof s==='object').map(s=>{const o={say:String(s.say||''),board:arr(s.board).filter(c=>c&&typeof c==='object')};const c=normCheck(s.check);if(c)o.check=c;if(aside)o.aside=aside;return o})}
+function normPrep(p,checks){if(!p||typeof p!=='object')return checks&&checks.length?{checks}:null;return{solution:String(p.solution||''),mistakes:arr(p.mistakes).map(String),order:arr(p.order).map(String),checks:checks||[]}}
+function normQuiz(v){return arr(v).filter(q=>q&&q.q&&arr(q.options).length>=2).map(q=>({q:String(q.q),options:q.options.map(String),answer:Math.max(0,Math.min(q.options.length-1,num(q.answer))),why:String(q.why||'')}))}
+
+/* ---------- start lesson ---------- */
+async function start(text){
+  const q=(text??$('#q').value).trim();const material=atts.filter(a=>a.text).map(a=>`【${a.name}】\n${a.text}`).join('\n\n').slice(0,30000);
+  const imgs=atts.flatMap(a=>a.blobs||[]);
+  if(!q&&!material&&!imgs.length){$('#q').focus();return}
+  stop();const subj=$('#subj').value,ll=$('#llang').value;
+  const prompt=`${SPEC}\n\n${modeRule(mode)}\n${langRule(ll)}\n${subjRule(subj)}\n\nSTUDENT'S REQUEST:\n${q||'(see attached material)'}${material?`\n\nSTUDY MATERIAL:\n${material}`:''}${imgs.length?`\n\n${imgs.length} image(s) of the student's material are attached; read them carefully.`:''}`;
+  const msgs=[{role:'user',content:prompt}];
+  try{const{raw,data,checks}=await callAI(msgs,imgs,L('老師正在備課、準備白板…','The tutor is preparing the board…'));
+    const steps=normSteps(data.steps);if(!steps.length)throw{code:'parse'};
+    lesson={id:Date.now(),date:new Date().toLocaleDateString(),mode,subject:subj,lang:ll,q:q||atts.map(a=>a.name).join(', '),title:String(data.title||q).slice(0,80),steps,
+      notes:arr(data.notes).map(String),quiz:normQuiz(data.quiz),prep:normPrep(data.prep,checks),hint:String(data.hint||''),hintN:1,done:!!data.done,feedback:'',ans:{},conv:[msgs[0],{role:'assistant',content:raw}]};
+    atts.length=0;renderAtt();saveHist();renderLesson();play(0);
+  }catch(e){$('#busy').classList.remove('hidden');$('#busyTx').innerHTML=`<span class="err">${esc(errMsg(e))}</span>`;setTimeout(()=>$('#busy').classList.add('hidden'),6000)}
+}
+$('#goBtn').onclick=()=>start();
+$('#q').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();start()}};
+
+/* ---------- follow-ups ---------- */
+function toPlain(l){return{title:T(l.title),subject:l.subject||'general',mode:l.mode||'topic',lang:l.lang==='auto'||!l.lang?(lang==='zh'?'zh-TW':'en'):l.lang,
+  steps:l.steps.map(s=>{const o={say:T(s.say),board:s.board};if(s.check)o.check={q:T(s.check.q),options:s.check.options.map(T),answer:s.check.answer,why:T(s.check.why)};if(s.aside)o.aside=s.aside;return o}),
+  notes:arr(l.notes).map(T),quiz:arr(l.quiz).map(q=>({q:T(q.q),options:q.options.map(T),answer:q.answer,why:T(q.why)})),prep:l.prep||null}}
+function packConv(pl){const L2=LANGS.find(x=>x[0]===pl.lang)||LANGS[0];return[{role:'user',content:`${SPEC}\n\n${modeRule('topic')}\nLANGUAGE: ${L2[3]}.\n${subjRule(pl.subject)}\n\nThis reviewed lesson is already prepared (the student is watching it):\n${JSON.stringify({title:pl.title,steps:pl.steps.map(s=>({say:s.say,board:s.board}))})}`},{role:'assistant',content:JSON.stringify({title:pl.title,steps:pl.steps.map(s=>({say:s.say,board:s.board}))})}]}
+function adopt(){if(!lesson||(!lesson.sample&&lesson.conv))return;
+  const pl=toPlain(lesson);lesson={...pl,id:Date.now(),date:new Date().toLocaleDateString(),q:pl.title,hint:'',hintN:1,done:false,feedback:'',ans:{},conv:packConv(pl)}}
+async function follow(kind,extra){
+  if(!lesson)return;$('#fuErr').textContent='';
+  const hw=lesson.mode==='hw';const said=$('#fu').value.trim();
+  if(kind==='ask'&&!said)return;
+  adopt();
+  const mainLeft=lesson.steps.slice(cur+1).some(s=>!s.aside);const aside=kind==='ask'&&!hw&&mainLeft?'a'+Date.now():'';
+  let ask;
+  const tail=`\nThe board currently shows the last state of these steps (coordinates as placed):\n${boardSummary()}\nContinue on the same board: add new steps that fit in free space, or start with {"t":"clear"} if space is tight (then re-write anything you still need).`;
+  if(kind==='retouch')ask=extra+tail+`\nReply ONLY JSON: {"steps":[...]}`;
+  else if(hw){
+    const what=kind==='hint'?'The student asks for another hint.':kind==='sol'?'The student asks for the full worked solution now. Show every step on the board and finish with the final answer boxed in orange.':`The student's next step / answer: "${said}"`;
+    ask=`${what}${tail}\nCheck the student's work honestly. Draw the correct next step on the board (only the step they reached or the hint needs, not the final answer unless they reached it or asked for the solution). Reply ONLY JSON: {"feedback":"1–2 sentences: right or not and why, encouraging","steps":[...],"hint":"the next single guiding question, empty if done","done":true|false${kind==='sol'?',"notes":["3–5 key notes"],"quiz":[3 practice multiple-choice questions on the same skill]':''}}`;
+  }else if(aside)ask=`The student interrupts at step ${cur+1} ("${T(lesson.steps[cur]&&lesson.steps[cur].say).slice(0,200)}") and asks: "${said}"\nAnswer on a SEPARATE fresh side board (it starts empty; the main board is restored afterwards) in 1–4 steps, then the lesson continues where it was. Reply ONLY JSON: {"steps":[...]}`;
+  else ask=`The student asks: "${said}"${tail}\nAnswer by teaching on the board in 2–5 new steps. Reply ONLY JSON: {"steps":[...]}`;
+  const msgs=[...lesson.conv,{role:'user',content:ask}];
+  try{const{raw,data,checks}=await callAI(msgs,null,L('老師正在白板上寫…','The tutor is writing on the board…'));
+    const steps=normSteps(data.steps,aside);let from=lesson.steps.length;
+    if(aside){from=cur+1;while(lesson.steps[from]&&lesson.steps[from].aside)from++;lesson.steps.splice(from,0,...steps)}else lesson.steps.push(...steps);
+    if(arr(checks).length)lesson.prep={...(lesson.prep||{}),checks:[...arr(lesson.prep&&lesson.prep.checks),...checks].slice(-30)};lesson.conv=[...msgs,{role:'assistant',content:raw}];
+    if(lesson.conv.length>14)lesson.conv=[lesson.conv[0],lesson.conv[1],...lesson.conv.slice(-10)];
+    if(hw||kind!=='retouch')lesson.feedback=String(data.feedback||'');
+    if(hw&&data.prep)lesson.prep={...normPrep(data.prep),checks:arr(lesson.prep&&lesson.prep.checks)};
+    if(hw){if(kind==='hint')lesson.hintN=(lesson.hintN||1)+1;else if(data.hint)lesson.hintN=(lesson.hintN||1)+1;lesson.hint=String(data.hint||'');lesson.done=!!data.done||kind==='sol'}
+    if(arr(data.notes).length)lesson.notes=data.notes.map(String);if(normQuiz(data.quiz).length){lesson.quiz=normQuiz(data.quiz);lesson.ans={}}
+    if(kind==='ask')$('#fu').value='';
+    saveHist();renderLesson();if(steps.length)play(from);else showStep(cur,false);
+  }catch(e){$('#fuErr').textContent=errMsg(e)}
+}
+$('#fuBtn').onclick=()=>{if(rec.on){rec.on=false;micLbl();rec.d.stop().catch(()=>{})}follow('ask')};
+$('#hintBtn').onclick=()=>follow('hint');
+$('#solBtn').onclick=()=>follow('sol');
+$('#fu').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();follow('ask')}};
+$('#toQuiz').onclick=()=>tab('notes');
+
+/* ---------- notes & quiz ---------- */
+function renderNotes(){
+  if(!lesson)return;$('#nTitle').textContent=T(lesson.title);
+  $('#notes').innerHTML=lesson.notes.length?lesson.notes.map(n=>`<li>${esc(T(n))}</li>`).join(''):`<li class="small">${L('這堂課還沒有筆記。','No notes yet for this lesson.')}</li>`;
+  const qs=lesson.quiz;
+  $('#quiz').innerHTML=qs.length?qs.map((q,i)=>`<div class="q"><p>${i+1}. ${esc(T(q.q))}</p>${q.options.map((o,j)=>`<label class="opt" data-q="${i}" data-o="${j}"><input type="radio" name="q${i}" value="${j}" ${lesson.ans[i]===j?'checked':''}><span>${esc(T(o))}</span></label>`).join('')}<p class="why hidden" id="why${i}"></p></div>`).join(''):`<p class="small">${L('作業模式完成或按「再出幾題」才會有題目。','Questions appear after a homework is finished, or press More questions.')}</p>`;
+  $('#quiz').querySelectorAll('input').forEach(x=>x.onchange=()=>{lesson.ans[+x.name.slice(1)]=+x.value;saveHist()});
+  $('#qRes').innerHTML='';$('#reteachBtn').classList.add('hidden');$('#checkBtn').classList.toggle('hidden',!qs.length);
+}
+let missed=[];
+$('#checkBtn').onclick=()=>{
+  if(!lesson)return;missed=[];let ok=0;
+  lesson.quiz.forEach((q,i)=>{const a=lesson.ans[i];$('#quiz').querySelectorAll(`.opt[data-q="${i}"]`).forEach(o=>{const j=+o.dataset.o;o.classList.toggle('ok',j===q.answer);o.classList.toggle('no',j===a&&a!==q.answer)});
+    const w=$('#why'+i);w.textContent=T(q.why);w.classList.remove('hidden');if(a===q.answer)ok++;else missed.push(q)});
+  $('#qRes').innerHTML=`<div class="score">${ok} / ${lesson.quiz.length}</div><p class="small">${missed.length?L('答錯的可以請老師用白板再講一次。','Press the orange button to re-teach the missed ones on the board.'):L('全對，太棒了！','All correct. Nice work!')}</p>`;
+  $('#reteachBtn').classList.toggle('hidden',!missed.length);
+};
+$('#reteachBtn').onclick=async()=>{if(!missed.length)return;tab('board');
+  await follow('retouch',`The student missed these quiz questions:\n${missed.map(q=>`- ${T(q.q)} (correct: ${T(q.options[q.answer])}; ${T(q.why)})`).join('\n')}\nRe-teach each missed idea from a different angle, 2–3 steps per question, starting with {"t":"clear"}.`)};
+$('#moreQ').onclick=async()=>{if(!lesson)return;
+  adopt();
+  const s=await getSample();if(!s){$('#qRes').innerHTML=`<p class="err">${esc(errMsg({code:'noai'}))}</p>`;return}
+  try{const{raw,data}=await callAI([...lesson.conv,{role:'user',content:`Write 4 NEW multiple-choice questions on this lesson, harder than before, in the lesson language. Reply ONLY JSON: {"quiz":[{"q":"...","options":["A","B","C","D"],"answer":0,"why":"..."}]}`}],null,L('出題中…','Writing questions…'));
+    const qz=normQuiz(data.quiz);if(qz.length){lesson.quiz=qz;lesson.ans={};saveHist();renderNotes()}}
+  catch(e){$('#qRes').innerHTML=`<p class="err">${esc(errMsg(e))}</p>`}};
+$('#copyBtn').onclick=async()=>{if(!lesson)return;const t=`${T(lesson.title)}\n\n${lesson.steps.map((s,k)=>`${k+1}. ${T(s.say)}`).join('\n')}\n\n${L('筆記','Notes')}:\n${lesson.notes.map(n=>'• '+T(n)).join('\n')}`;
+  try{await navigator.clipboard.writeText(t);$('#copyMsg').textContent=L('已複製','Copied')}catch(e){$('#copyMsg').textContent=L('無法複製','Could not copy')}};
+
+/* ---------- history ---------- */
+function saveHist(){if(!lesson||lesson.sample||!lesson.conv)return;hist=hist.filter(h=>h.id!==lesson.id);hist.unshift(lesson);hist=hist.slice(0,15);
+  while(hist.length&&!store.set('wb-hist',JSON.stringify(hist)))hist.pop();renderHist()}
+const MODE_LBL={topic:['主題講解','Topic',''],exam:['考前衝刺','Exam prep','exam'],hw:['作業提示','Homework','hw']};
+function openLesson(l,from=0){stop();lesson=l;if(!lesson.ans)lesson.ans={};tab('board');renderLesson();play(from)}
+function renderHist(){
+  $('#hist').innerHTML=hist.length?hist.map((h,i)=>{const m=MODE_LBL[h.mode]||MODE_LBL.topic;return`<div class="item"><div><span class="tag ${m[2]}">${L(m[0],m[1])}</span> <b>${esc(T(h.title))}</b><div class="small">${esc(h.date||'')} · ${h.steps.length}${L(' 步',' steps')}</div></div><div class="row"><button class="btn" data-open="${i}">${L('開啟','Open')}</button><button class="btn" data-del="${i}" aria-label="delete">×</button></div></div>`}).join(''):`<p class="small">${L('還沒有紀錄。上完一堂課就會出現在這裡。','No lessons yet. Finished lessons appear here.')}</p>`;
+  $('#hist').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openLesson(hist[+b.dataset.open]));
+  $('#hist').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{hist.splice(+b.dataset.del,1);store.set('wb-hist',JSON.stringify(hist));renderHist()});
+}
+
+/* ---------- lesson packs ---------- */
+let myPacks=[];try{myPacks=JSON.parse(store.get('wb-packs')||'[]')}catch(e){myPacks=[]}
+const savePacks=()=>store.set('wb-packs',JSON.stringify(myPacks));
+const SUBJ_LBL=c=>{const s=SUBJ.find(x=>x[0]===c);return s?L(s[1],s[2]):''};
+const packJSON=p=>{const pl=toPlain(p);delete pl.prep;pl.steps.forEach(s=>{if(s.check)delete s.check.picked});return JSON.stringify(pl,null,1)};
+function renderPacks(){
+  const list=[...SAMPLES.map(p=>({p,b:1})),...myPacks.map(p=>({p,b:0}))];
+  $('#packs').innerHTML=list.map((x,i)=>`<div class="item"><div><span class="tag ${x.b?'':'exam'}">${x.b?L('內建','Built-in'):L('我的','Mine')}</span> <b>${esc(T(x.p.title))}</b><div class="small">${esc(SUBJ_LBL(x.p.subject||'general'))} · ${x.p.steps.length}${L(' 步',' steps')} · ${x.p.steps.filter(s=>s.check).length}${L(' 題確認',' checks')}</div></div><div class="row"><button class="btn go" data-open="${i}">${L('播放','Play')}</button><button class="btn" data-copy="${i}">${L('複製 JSON','Copy JSON')}</button>${x.b?'':`<button class="btn" data-del="${i}" aria-label="delete">×</button>`}</div></div>`).join('');
+  $('#packs').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const x=list[+b.dataset.open];const l=JSON.parse(JSON.stringify(x.p));if(!x.b){delete l.conv;l.sample=false}openLesson(l)});
+  $('#packs').querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(packJSON(list[+b.dataset.copy].p));b.textContent=L('已複製','Copied')}catch(e){b.textContent=L('無法複製','Could not copy')}});
+  $('#packs').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const p=list[+b.dataset.del].p;myPacks=myPacks.filter(x=>x!==p);savePacks();renderPacks()});
+  renderEd();
+}
+function cleanPack(o){if(!o||typeof o!=='object'||!Array.isArray(o.steps))throw new Error(L('缺少 steps 陣列','missing steps array'));
+  const steps=normSteps(o.steps);if(!steps.length)throw new Error(L('沒有任何步驟','no steps'));
+  return{title:String(o.title||L('未命名課程','Untitled lesson')).slice(0,80),subject:String(o.subject||'general'),mode:'topic',lang:String(o.lang||(lang==='zh'?'zh-TW':'en')),steps,notes:arr(o.notes).map(String),quiz:normQuiz(o.quiz)}}
+let edBase=null;
+function renderEd(){
+  if(!lesson){$('#ed').innerHTML='';return}
+  edBase=toPlain(lesson);$('#edTitle').value=edBase.title;
+  $('#ed').innerHTML=edBase.steps.map((s,k)=>`<div class="st" data-k="${k}"><div class="row"><b>${s.aside?L('插問','Aside'):L('步驟 ','Step ')+(k+1)}</b><span class="row"><button class="btn" data-prev="${k}">${L('預覽','Preview')}</button><button class="btn" data-rm="${k}" aria-label="delete">×</button></span></div>
+    <label>${L('講稿','Script')}</label><textarea class="sy">${esc(s.say)}</textarea>
+    <label>${L('板書指令（JSON 陣列）','Board commands (JSON array)')}</label><textarea class="code bd">${esc('[\n'+s.board.map(c=>JSON.stringify(c)).join(',\n')+'\n]')}</textarea>
+    <label>${L('確認題（JSON，可留空）','Check question (JSON, optional)')}</label><textarea class="code ck" style="min-height:48px">${s.check?esc(JSON.stringify({q:s.check.q,options:s.check.options,answer:s.check.answer,why:s.check.why})):''}</textarea></div>`).join('')+`<button class="btn" id="edAdd">${L('＋ 新增一步','+ Add a step')}</button>`;
+  $('#ed').querySelectorAll('[data-prev]').forEach(b=>b.onclick=()=>{const r=collect();if(!r.ok){$('#edMsg').textContent=r.err;return}openLesson({...r.pack,conv:null,sample:false},+b.dataset.prev);stop();showStep(+b.dataset.prev,true)});
+  $('#ed').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{b.closest('.st').remove()});
+  $('#edAdd').onclick=()=>{const r=collect();if(!r.ok){$('#edMsg').textContent=r.err;return}r.pack.steps.push({say:'',board:[]});lesson={...r.pack,conv:null};renderEd()};
+}
+function collect(){
+  const steps=[];let err='';
+  $('#ed').querySelectorAll('.st').forEach((d,n)=>{if(err)return;const k=+d.dataset.k;let board,check;
+    try{board=JSON.parse(d.querySelector('.bd').value||'[]');if(!Array.isArray(board))throw 0}catch(e){err=L(`第 ${n+1} 步的板書不是有效的 JSON 陣列`,`Step ${n+1}: board is not a valid JSON array`);return}
+    const ct=d.querySelector('.ck').value.trim();if(ct){try{check=normCheck(JSON.parse(ct));if(!check)throw 0}catch(e){err=L(`第 ${n+1} 步的確認題格式不對`,`Step ${n+1}: check question is not valid`);return}}
+    const o={say:d.querySelector('.sy').value.trim(),board};if(check)o.check=check;if(edBase.steps[k]&&edBase.steps[k].aside)o.aside=edBase.steps[k].aside;steps.push(o)});
+  if(err)return{ok:false,err};
+  return{ok:true,pack:{...edBase,title:$('#edTitle').value.trim()||edBase.title,steps}};
+}
+$('#edSave').onclick=()=>{const r=collect();if(!r.ok){$('#edMsg').textContent=r.err;return}
+  const p=cleanPack({...r.pack,steps:r.pack.steps.filter(s=>!s.aside)});p.id=Date.now();myPacks.unshift(p);savePacks();$('#edMsg').textContent=L('已存成課程包','Saved as a lesson pack');renderPacks()};
+$('#edCopy').onclick=async()=>{const r=collect();if(!r.ok){$('#edMsg').textContent=r.err;return}try{await navigator.clipboard.writeText(packJSON({...r.pack,steps:r.pack.steps.filter(s=>!s.aside)}));$('#edMsg').textContent=L('已複製','Copied')}catch(e){$('#edMsg').textContent=L('無法複製','Could not copy')}};
+$('#impBtn').onclick=()=>{try{const p=cleanPack(JSON.parse($('#impTx').value));p.id=Date.now();myPacks.unshift(p);savePacks();$('#impTx').value='';$('#impMsg').textContent='';renderPacks();openLesson(JSON.parse(JSON.stringify(p)))}
+  catch(e){$('#impMsg').textContent=L('匯入失敗：','Import failed: ')+(e&&e.message||'JSON')}};
+
+/* ---------- attachments ---------- */
+$('#attBtn').onclick=()=>$('#fIn').click();
+$('#fIn').onchange=async()=>{const fs=[...$('#fIn').files];$('#fIn').value='';for(const f of fs)await addFile(f)};
+async function toJpeg(src,max=1400){const img=await createImageBitmap(src);const sc=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.8))}
+async function addFile(f){
+  const it={name:f.name,text:'',blobs:[],status:L('讀取中…','Reading…')};atts.push(it);renderAtt();
+  try{
+    if(/^image\//.test(f.type)){if(atts.reduce((n,a)=>n+a.blobs.length,0)<6)it.blobs.push(await toJpeg(f))}
+    else if(/\.pdf$/i.test(f.name)){const lib=window.pdfjsLib;if(!lib)throw 0;lib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;const parts=[];
+      for(let i=1;i<=doc.numPages&&i<=60;i++){const p=await doc.getPage(i);const tc=await p.getTextContent();parts.push(`[p${i}] `+tc.items.map(x=>x.str).join(' ').replace(/\s+/g,' '));
+        if(i<=4){const vp0=p.getViewport({scale:1}),vp=p.getViewport({scale:Math.min(1.6,1100/vp0.width)});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;it.blobs.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.75)))}}
+      it.text=parts.join('\n')}
+    else it.text=(await f.text()).slice(0,30000);
+    it.status='';
+  }catch(e){it.status=L('讀取失敗','Could not read')}
+  renderAtt();
+}
+function renderAtt(){$('#att').innerHTML=atts.map((a,i)=>`<span>${esc(a.name)}${a.status?' · '+esc(a.status):''}<button data-i="${i}" aria-label="remove">×</button></span>`).join('');
+  $('#att').querySelectorAll('button').forEach(b=>b.onclick=()=>{atts.splice(+b.dataset.i,1);renderAtt()})}
+
+/* ---------- dictation ---------- */
+const rec={d:null,on:false,base:'',el:null,btn:null};
+function webRec(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let r=null;const cb={};
+  return{onPartial:f=>cb.p=f,onFinal:f=>cb.f=f,onState:f=>cb.s=f,
+    start(){r=new SR();r.lang=(LANGS.find(x=>x[0]===$('#llang').value)||LANGS[0])[4];r.interimResults=true;r.continuous=true;
+      r.onresult=e=>{let im='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)cb.f&&cb.f({text:t});else im+=t}cb.p&&cb.p({text:im})};
+      r.onend=()=>cb.s&&cb.s({state:'idle'});r.start();return Promise.resolve()},
+    stop(){try{r&&r.stop()}catch(e){}return Promise.resolve()}}}
+(async()=>{try{const d=window.claude?await window.claude.use('dictation'):webRec();if(!d)return;rec.d=d;$('#micBtn').classList.remove('hidden');$('#mic2Btn').classList.remove('hidden');
+  d.onPartial(({text})=>{if(rec.el)rec.el.value=rec.base+text});
+  d.onFinal(({text})=>{rec.base+=text+(/[㐀-鿿]$/.test(text)?'':' ');if(rec.el)rec.el.value=rec.base});
+  d.onState(({state})=>{if(state!=='listening'&&rec.on){rec.on=false;micLbl()}})}catch(e){}})();
+function micLbl(){['#micBtn','#mic2Btn'].forEach(id=>{const b=$(id),on=rec.on&&rec.btn===b;b.classList.toggle('on',on);b.textContent=on?L('■ 停止','■ Stop'):L('● 用說的','● Speak')})}
+function startRec(el,btn){if(!rec.d)return;if(rec.on){const same=rec.btn===btn;rec.on=false;micLbl();rec.d.stop().catch(()=>{});if(same)return}
+  rec.el=el;rec.btn=btn;rec.base=el.value?el.value.trimEnd()+' ':'';rec.d.start().catch(e=>{rec.on=false;micLbl();if(e&&e.code==='not_granted'){$('#micBtn').classList.add('hidden');$('#mic2Btn').classList.add('hidden')}});rec.on=true;micLbl()}
+$('#micBtn').onclick=()=>startRec($('#q'),$('#micBtn'));
+$('#mic2Btn').onclick=()=>startRec($('#fu'),$('#mic2Btn'));
+
+/* ---------- AI settings ---------- */
+function aiNow(){const e=engine();$('#aiNow').textContent=e==='gemini'?('Gemini'+(store.get('wb-gkey')?' ✓':L('（未設定金鑰）',' (no key yet)'))):'Claude';
+  $('#eng').options[0].textContent=L('自動','Auto');}
+$('#eng').value=store.get('wb-eng')||'auto';$('#gmodel').value=store.get('wb-gmodel')||'gemini-flash-latest';$('#gkey').value=store.get('wb-gkey')||'';
+$('#eng').onchange=()=>{store.set('wb-eng',$('#eng').value);aiNow()};
+$('#gmodel').onchange=()=>{store.set('wb-gmodel',$('#gmodel').value)};
+$('#gSave').onclick=async()=>{const k=$('#gkey').value.trim();if(!k){$('#aiStat').textContent=L('請先貼上金鑰。','Paste a key first.');return}
+  store.set('wb-gkey',k);aiNow();$('#aiStat').textContent=L('測試中…','Testing…');
+  try{const r=await gemini([{role:'user',content:'Reply with the single word OK.'}],null,false);$('#aiStat').textContent=L('金鑰可以用','Key works')+' ✓ ('+r.text.trim().slice(0,20)+')'}
+  catch(e){$('#aiStat').textContent=errMsg(e)}};
+$('#gClear').onclick=()=>{try{localStorage.removeItem('wb-gkey')}catch(e){}$('#gkey').value='';$('#aiStat').textContent=L('已清除金鑰','Key cleared');aiNow()};
+if(!window.claude&&!store.get('wb-gkey'))$('#aiSet').open=true;
+
+/* ---------- modes, tabs, language ---------- */
+function setMode(m){mode=m;document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  $('#ex').innerHTML=EX[m].map((e,i)=>`<button class="chip" data-i="${i}">${esc(L(e[0],e[1]))}</button>`).join('');
+  $('#ex').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('#q').value=L(EX[m][+b.dataset.i][0],EX[m][+b.dataset.i][1]);start()});
+  $('#q').placeholder=m==='hw'?L('貼上或拍下你卡住的題目…','Paste or photograph the problem you are stuck on…'):m==='exam'?L('考試範圍或想複習的單元，也可以只上傳講義…','What is on the test? Or just upload your study guide…'):L('例如：為什麼借方記資產增加？','e.g. Why does a debit increase assets?')}
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+function tab(n){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===n));['board','notes','packs','hist','guide'].forEach(k=>$('#tab-'+k).classList.toggle('hidden',k!==n));if(n==='hist')renderHist();if(n==='packs')renderPacks();if(n==='board'&&lesson)showStep(cur,false);scrollTo({top:0})}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function fillSel(id,opts,key){const s=$(id),v=s.value||store.get(key)||opts[0][0];s.innerHTML=opts.map(o=>`<option value="${o[0]}">${esc(L(o[1],o[2]))}</option>`).join('');s.value=v;if(!s.value)s.value=opts[0][0]}
+$('#subj').onchange=()=>store.set('wb-subj',$('#subj').value);$('#llang').onchange=()=>store.set('wb-llang',$('#llang').value);
+function applyLang(){
+  root.lang=lang==='zh'?'zh-Hant':'en';document.title=L('白板解題室','Board Tutor');
+  document.querySelectorAll('[data-en]').forEach(e=>{if(e.dataset.zh==null)e.dataset.zh=e.innerHTML;e.innerHTML=lang==='zh'?e.dataset.zh:e.dataset.en.replace(/&(?!amp;)/g,'&amp;')});
+  $('#langBtn').textContent=lang==='zh'?'EN':'中';
+  fillSel('#subj',SUBJ,'wb-subj');fillSel('#llang',LANGS,'wb-llang');if(!store.get('wb-llang'))$('#llang').value=lang==='zh'?'zh-TW':'en';
+  setMode(mode);voiceLbl();micLbl();aiNow();if(!playing)$('#playBtn').textContent=L('▶ 播放','▶ Play');
+  if(lesson){renderLesson();showStep(Math.max(0,cur),false)}renderHist();if(!$('#tab-packs').classList.contains('hidden'))renderPacks();
+}
+$('#langBtn').onclick=()=>{lang=lang==='zh'?'en':'zh';store.set('wb-lang',lang);applyLang()};
+
+/* ---------- boot ---------- */
+applyLang();
+lesson=JSON.parse(JSON.stringify(SAMPLES[0]));lesson.ans={};renderLesson();let booted=false;const boot=()=>{if(booted)return;booted=true;if(matchMedia('(prefers-reduced-motion: reduce)').matches)showStep(lesson.steps.length-1,false);else play(0,true)};
+addEventListener('load',boot);setTimeout(boot,2000);
+addEventListener('claude:export',e=>{if(lesson)e.detail.setRows('#caps',lesson.steps.map((s,k)=>({[L('步驟','Step')]:String(k+1),[L('講解','Narration')]:T(s.say)})))});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#q,#fu').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

@@ -7,6 +7,7 @@
 | 📒 會計學(一) | Financial Accounting with IFRS 4th ed.，CH1–CH7（大學） | [`accounting/`](accounting/) |
 | ⚗️ 高中化學 | 學測自然＋G12 期末考，8 章 | [`chemistry/`](chemistry/)（英文翻譯原始檔在 `chemistry/src/`，已內嵌） |
 | 🧬 G9 生物 | Miller & Levine Biology (2019)，6 單元 27 章 | [`biology/`](biology/) |
+| 🧑‍🏫 白板解題室 | AI 白板家教：逐步繪圖講解、作業提示、課程包；學生自備 Gemini 金鑰（只存在瀏覽器） | [`whiteboard/`](whiteboard/) |
 
 ## 線上瀏覽
 開啟 GitHub Pages：Settings → Pages → Source 選 `Deploy from a branch`，Branch 選 `main`／`/ (root)`。
